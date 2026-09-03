@@ -102,7 +102,7 @@ export default function Home() {
             Upplevelsen
           </a>
           <a href="#dining" onClick={closeMenu}>
-            Dining
+            Restaurang
           </a>
           <a href="#menu" onClick={closeMenu}>
             Meny
@@ -110,6 +110,9 @@ export default function Home() {
           <a href="#visit" onClick={closeMenu}>
             Kontakt
           </a>
+          <button className="nav-order" type="button" onClick={() => { closeMenu(); setOrderOpen(true); }}>
+            Beställa online <ArrowUpRight size={18} />
+          </button>
         </nav>
         <button className="header-book" type="button" onClick={() => setOrderOpen(true)}>
           Beställa online <ArrowUpRight size={14} />
