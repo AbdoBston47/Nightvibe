@@ -5,32 +5,67 @@ import {
   ArrowDown,
   ArrowRight,
   ArrowUpRight,
+  Minus,
   Menu,
+  Plus,
+  ShoppingBag,
+  Trash2,
   X,
 } from 'lucide-react';
+import {
+  addOnLabel,
+  categoryLabel,
+  ingredientLabel,
+  itemDescription,
+  itemName,
+  menuCategories,
+  menuItems,
+  menuText,
+  type MenuItem,
+  type MenuLanguage,
+} from './menu-data';
 
-const menuItems = [
-  ['01', 'SOON', 'SOON', '0'],
-  ['02', 'SOON', 'SOON', '0'],
-  ['03', 'SOON', 'SOON', '0'],
-  ['04', 'SOON', 'SOON', '0'],
-];
+type CartEntry = {
+  quantity: number;
+  removed: string[];
+  addOns: string[];
+  glutenFree: boolean;
+  lessCheese: boolean;
+  unitPrice: number;
+};
 
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [orderOpen, setOrderOpen] = useState(false);
+  const [shopOpen, setShopOpen] = useState(false);
+  const [orderType, setOrderType] = useState<'På plats' | 'Takeaway'>('Takeaway');
+  const [activeCategory, setActiveCategory] = useState(menuCategories[0]);
+  const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
+  const [selectedQuantity, setSelectedQuantity] = useState(1);
+  const [removedIngredients, setRemovedIngredients] = useState<string[]>([]);
+  const [selectedAddOns, setSelectedAddOns] = useState<string[]>([]);
+  const [glutenFree, setGlutenFree] = useState(false);
+  const [lessCheese, setLessCheese] = useState(false);
+  const [cart, setCart] = useState<Record<string, CartEntry>>({});
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [menuLanguage, setMenuLanguage] = useState<MenuLanguage>('sv');
+  const t = menuText[menuLanguage];
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOrderOpen(false);
+      if (event.key === 'Escape') {
+        setOrderOpen(false);
+        setSelectedItem(null);
+        if (!selectedItem) setShopOpen(false);
+      }
     };
-    document.body.style.overflow = orderOpen ? 'hidden' : '';
+    document.body.style.overflow = orderOpen || shopOpen ? 'hidden' : '';
     window.addEventListener('keydown', onKeyDown);
     return () => {
       document.body.style.overflow = '';
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [orderOpen]);
+  }, [orderOpen, shopOpen, selectedItem]);
 
   useEffect(() => {
     let ticking = false;
@@ -86,6 +121,48 @@ export default function Home() {
   }, []);
 
   const closeMenu = () => setMenuOpen(false);
+  const cartCount = Object.values(cart).reduce((sum, entry) => sum + entry.quantity, 0);
+  const cartItems = menuItems.filter((item) => cart[item.id]);
+  const cartTotal = cartItems.reduce((sum, item) => sum + cart[item.id].unitPrice * cart[item.id].quantity, 0);
+  const startOrder = (type: 'På plats' | 'Takeaway') => {
+    setOrderType(type);
+    setOrderOpen(false);
+    setShopOpen(true);
+    setCheckoutOpen(false);
+  };
+  const openProduct = (item: MenuItem) => {
+    setSelectedItem(item);
+    setSelectedQuantity(1);
+    setRemovedIngredients([]);
+    setSelectedAddOns([]);
+    setGlutenFree(false);
+    setLessCheese(false);
+  };
+  const selectedExtras = selectedItem?.addOns?.filter((option) => selectedAddOns.includes(option.name)).reduce((sum, option) => sum + option.price, 0) || 0;
+  const selectedUnitPrice = (selectedItem?.price || 0) + selectedExtras + (glutenFree ? selectedItem?.glutenFree || 0 : 0);
+  const addToCart = (item: MenuItem, quantity = 1) => {
+    setCart((current) => ({ ...current, [item.id]: {
+      quantity: (current[item.id]?.quantity || 0) + quantity,
+      removed: removedIngredients,
+      addOns: selectedAddOns,
+      glutenFree,
+      lessCheese,
+      unitPrice: selectedUnitPrice,
+    } }));
+    setSelectedItem(null);
+    setSelectedQuantity(1);
+  };
+  const changeCartQuantity = (id: string, delta: number) => {
+    setCart((current) => {
+      const nextQuantity = (current[id]?.quantity || 0) + delta;
+      if (nextQuantity <= 0) {
+        const next = { ...current };
+        delete next[id];
+        return next;
+      }
+      return { ...current, [id]: { ...current[id], quantity: nextQuantity } };
+    });
+  };
 
   return (
     <main>
@@ -104,7 +181,7 @@ export default function Home() {
           <a href="#dining" onClick={closeMenu}>
             Restaurang
           </a>
-          <a href="#menu" onClick={closeMenu}>
+          <a href="/menu" onClick={closeMenu}>
             Meny
           </a>
           <a href="#visit" onClick={closeMenu}>
@@ -197,7 +274,7 @@ export default function Home() {
             Vår meny rör sig mellan precision och instinkt. Välbekanta smaker
             får oväntade kontraster, serverade utan onödiga kompromisser.
           </p>
-          <a className="underlined" href="#menu">
+          <a className="underlined" href="/menu">
             Utforska kvällens meny <ArrowRight size={17} />
           </a>
         </div>
@@ -247,37 +324,6 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="menu-section" id="menu">
-        <div className="menu-title reveal">
-          <span className="overline dark">À la carte · Autumn 2026</span>
-          <h2>
-            A taste of
-            <br />
-            <em>Night Vibe.</em>
-          </h2>
-          <p>
-            Menyn förändras med säsongen. Nedan är ett urval av kvällens
-            serveringar.
-          </p>
-        </div>
-        <div className="menu-list">
-          {menuItems.map(([no, name, desc, price], index) => (
-            <article
-              className="menu-row reveal"
-              style={{ transitionDelay: `${index * 90}ms` }}
-              key={name}
-            >
-              <span>{no}</span>
-              <div>
-                <h3>{name}</h3>
-                <p>{desc}</p>
-              </div>
-              <strong>{price}</strong>
-            </article>
-          ))}
-        </div>
-      </section>
-
       <section className="contact-section" id="visit">
         <div className="contact-content reveal">
           <span className="overline">Hitta till Night Vibe</span>
@@ -321,18 +367,167 @@ export default function Home() {
             <h2 id="order-title">Hur vill du<br /><em>beställa?</em></h2>
             <p className="order-intro">Välj om du vill beställa och äta hos oss eller hämta maten som takeaway.</p>
             <div className="order-options">
-              <a href="#visit" onClick={() => setOrderOpen(false)}>
+              <button type="button" onClick={() => startOrder('På plats')}>
                 <small>01</small><ArrowUpRight size={14} />
                 <strong>Beställ på plats</strong>
                 <span>Beställ till bordet när du är hos Night Vibe</span>
-              </a>
-              <a href="#visit" onClick={() => setOrderOpen(false)}>
+              </button>
+              <button type="button" onClick={() => startOrder('Takeaway')}>
                 <small>02</small><ArrowUpRight size={14} />
                 <strong>Beställ takeaway</strong>
                 <span>Beställ nu och hämta hos oss i Sköndal</span>
-              </a>
+              </button>
             </div>
             <div className="order-address">Bogårdsvägen 29 · 128 62 Sköndal · 08–888 399 · info@nightvibe.se</div>
+          </div>
+        </div>
+      )}
+
+      {shopOpen && (
+        <div className="order-shop" role="dialog" aria-modal="true" aria-label="Beställa online">
+          <header className="shop-header">
+            <button className="shop-brand" type="button" onClick={() => setShopOpen(false)} aria-label="Stäng beställningen">
+              <img src="/night-vibe-logo.png" alt="Night Vibe" />
+            </button>
+            <button className="order-type-switch" type="button" onClick={() => { setShopOpen(false); setOrderOpen(true); }}>
+              <small>{orderType}</small><span>Bogårdsvägen 29 · Snarast</span>
+            </button>
+            <div className="shop-actions">
+              <div className="language-switch shop-language" aria-label={t.language}>
+                <button className={menuLanguage === 'sv' ? 'active' : ''} type="button" onClick={() => setMenuLanguage('sv')}>SV</button>
+                <button className={menuLanguage === 'en' ? 'active' : ''} type="button" onClick={() => setMenuLanguage('en')}>EN</button>
+              </div>
+              <button className="shop-close" type="button" onClick={() => setShopOpen(false)}>Stäng <X size={16} /></button>
+            </div>
+          </header>
+
+          <nav className="shop-categories" aria-label="Beställningskategorier">
+            {menuCategories.map((category) => (
+              <button className={activeCategory === category ? 'active' : ''} type="button" onClick={() => setActiveCategory(category)} key={category}>{categoryLabel(category, menuLanguage)}</button>
+            ))}
+          </nav>
+
+          <div className="shop-layout">
+            <section className="shop-products">
+              <div className="shop-heading">
+                <span className="overline">Night Vibe · {t.menu}</span>
+                <h2>{categoryLabel(activeCategory, menuLanguage)}</h2>
+                <p>{t.questions}</p>
+              </div>
+              <div className="product-grid">
+                {menuItems.filter((item) => item.category === activeCategory).map((item) => (
+                  <button type="button" className="product-card" onClick={() => openProduct(item)} key={item.id}>
+                    <span className="product-number">{categoryLabel(item.category, menuLanguage)}</span>
+                    <h3>{itemName(item, menuLanguage)}</h3>
+                    <p>{itemDescription(item, menuLanguage)}</p>
+                    <strong>{item.price} kr</strong>
+                    <Plus size={18} />
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            <aside className="cart-panel" aria-label="Varukorg">
+              <div className="cart-title"><span>Din beställning</span><ShoppingBag size={18} /><b>{cartCount}</b></div>
+              {cartItems.length === 0 ? (
+                <div className="cart-empty"><ShoppingBag size={25} /><p>Din varukorg är tom.</p><span>Välj något från menyn för att börja.</span></div>
+              ) : (
+                <div className="cart-lines">
+                  {cartItems.map((item) => (
+                    <div className="cart-line" key={item.id}>
+                      <div><strong>{itemName(item, menuLanguage)}</strong><small>{cart[item.id].unitPrice} kr</small></div>
+                      {(cart[item.id].removed.length > 0 || cart[item.id].addOns.length > 0 || cart[item.id].glutenFree || cart[item.id].lessCheese) && (
+                        <p className="cart-options">
+                          {cart[item.id].glutenFree && `${t.glutenFree} · `}
+                          {cart[item.id].lessCheese && `${menuLanguage === 'en' ? 'Less cheese' : 'Mindre ost'} · `}
+                          {cart[item.id].removed.length > 0 && `${menuLanguage === 'en' ? 'Without' : 'Utan'}: ${cart[item.id].removed.map((ingredient) => ingredientLabel(ingredient, menuLanguage)).join(', ')} · `}
+                          {cart[item.id].addOns.length > 0 && `Extra: ${cart[item.id].addOns.map((name) => addOnLabel(name, menuLanguage)).join(', ')}`}
+                        </p>
+                      )}
+                      <div className="quantity-control">
+                        <button type="button" onClick={() => changeCartQuantity(item.id, -1)} aria-label={`Minska ${item.name}`}><Minus size={13} /></button>
+                        <span>{cart[item.id].quantity}</span>
+                        <button type="button" onClick={() => changeCartQuantity(item.id, 1)} aria-label={`Öka ${item.name}`}><Plus size={13} /></button>
+                      </div>
+                      <button className="remove-item" type="button" onClick={() => setCart((current) => { const next = { ...current }; delete next[item.id]; return next; })} aria-label={`Ta bort ${item.name}`}><Trash2 size={14} /></button>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div className="cart-summary"><span>Totalt</span><strong>{cartTotal} kr</strong></div>
+              <button className="checkout-button" type="button" disabled={!cartCount} onClick={() => setCheckoutOpen(true)}>Fortsätt till kassan <ArrowRight size={16} /></button>
+            </aside>
+          </div>
+
+          {checkoutOpen && (
+            <div className="checkout-layer">
+              <div className="checkout-dialog">
+                <button className="order-close" type="button" onClick={() => setCheckoutOpen(false)}>Tillbaka <X size={13} /></button>
+                <span className="overline">{orderType}</span>
+                <h2>Kassan</h2>
+                <p>Beställningssystemet är förberett. När Night Vibes riktiga meny och betalningsleverantör är anslutna fortsätter kunden här till kontaktuppgifter och betalning.</p>
+                <div className="checkout-total"><span>Totalt</span><strong>{cartTotal} kr</strong></div>
+                <button type="button" disabled>Betalning öppnar snart</button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {selectedItem && (
+        <div className="product-modal" role="dialog" aria-modal="true" aria-labelledby="product-title" onMouseDown={(event) => event.target === event.currentTarget && setSelectedItem(null)}>
+          <div className="product-dialog">
+            <button className="order-close" type="button" onClick={() => setSelectedItem(null)}>Stäng <X size={13} /></button>
+            <span className="overline">{categoryLabel(selectedItem.category, menuLanguage)}</span>
+            <h2 id="product-title">{itemName(selectedItem, menuLanguage)}</h2>
+            <p>{itemDescription(selectedItem, menuLanguage)}</p>
+            {selectedItem.glutenFree && (
+              <label className="modifier-option featured">
+                <input type="checkbox" checked={glutenFree} onChange={(event) => setGlutenFree(event.target.checked)} />
+                <span><strong>{t.glutenFree}</strong><small>+{selectedItem.glutenFree} kr</small></span>
+              </label>
+            )}
+            {selectedItem.lessCheese && (
+              <label className="modifier-option featured">
+                <input type="checkbox" checked={lessCheese} onChange={(event) => setLessCheese(event.target.checked)} />
+                <span><strong>{t.lessCheese}</strong><small>0 kr</small></span>
+              </label>
+            )}
+            {selectedItem.ingredients.length > 0 && (
+              <div className="modifier-group">
+                <div className="modifier-heading"><span>{t.ingredients}</span><small>{t.remove}</small></div>
+                <div className="modifier-grid">
+                  {selectedItem.ingredients.map((ingredient) => (
+                    <label className="modifier-option" key={ingredient}>
+                      <input type="checkbox" checked={!removedIngredients.includes(ingredient)} onChange={(event) => setRemovedIngredients((current) => event.target.checked ? current.filter((name) => name !== ingredient) : [...current, ingredient])} />
+                      <span><strong>{ingredientLabel(ingredient, menuLanguage)}</strong></span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+            {selectedItem.addOns && selectedItem.addOns.length > 0 && (
+              <div className="modifier-group">
+                <div className="modifier-heading"><span>{t.extras}</span><small>{t.chooseExtra}</small></div>
+                <div className="modifier-grid">
+                  {selectedItem.addOns.map((option) => (
+                    <label className="modifier-option" key={option.name}>
+                      <input type="checkbox" checked={selectedAddOns.includes(option.name)} onChange={(event) => setSelectedAddOns((current) => event.target.checked ? [...current, option.name] : current.filter((name) => name !== option.name))} />
+                      <span><strong>{addOnLabel(option.name, menuLanguage)}</strong><small>+{option.price} kr</small></span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+            <div className="product-meta"><span>{t.allergens}</span><strong>{t.allergyHelp}</strong></div>
+            <div className="product-add-row">
+              <div className="quantity-control large">
+                <button type="button" onClick={() => setSelectedQuantity((quantity) => Math.max(1, quantity - 1))}><Minus size={15} /></button>
+                <span>{selectedQuantity}</span>
+                <button type="button" onClick={() => setSelectedQuantity((quantity) => quantity + 1)}><Plus size={15} /></button>
+              </div>
+              <button className="add-cart-button" type="button" onClick={() => addToCart(selectedItem, selectedQuantity)}>{t.addCart} · {selectedUnitPrice * selectedQuantity} kr</button>
+            </div>
           </div>
         </div>
       )}
