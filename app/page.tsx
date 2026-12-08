@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { MenuContact } from './menu-contact';
 import {
   ArrowDown,
   ArrowRight,
@@ -398,7 +399,7 @@ export default function Home() {
               <img src="/night-vibe-logo.png" alt="Night Vibe" />
             </button>
             <button className="order-type-switch" type="button" onClick={() => { setShopOpen(false); setOrderOpen(true); }}>
-              <small>{orderType}</small><span>Bogårdsvägen 29 · Snarast</span>
+              <small>{orderType}</small><span>{orderType === 'Takeaway' ? '08–888 399' : 'Bogårdsvägen 29'}</span>
             </button>
             <div className="shop-actions">
               <div className="language-switch shop-language" aria-label={t.language}>
@@ -420,7 +421,7 @@ export default function Home() {
               <div className="shop-heading">
                 <span className="overline">Night Vibe · {t.menu}</span>
                 <h2>{categoryLabel(activeCategory, menuLanguage)}</h2>
-                <p>{t.questions}</p>
+                <p>{menuLanguage === 'sv' ? 'Frågor om allergener eller ingredienser?' : 'Questions about allergens or ingredients?'} <MenuContact takeaway={orderType === 'Takeaway'} language={menuLanguage} /></p>
               </div>
               {(activeCategory === spiritsCategory ? spiritGroups : [null]).map((group) => {
                 const items = menuItems.filter((item) => item.category === activeCategory && (!group || group.ids.includes(item.id)));
@@ -550,7 +551,7 @@ export default function Home() {
                 </div>
               </div>
             )}
-            <div className="product-meta"><span>{t.allergens}</span><strong>{t.allergyHelp}</strong></div>
+            <div className="product-meta"><span>{t.allergens}</span><strong><MenuContact takeaway={orderType === 'Takeaway'} language={menuLanguage} /></strong></div>
             <div className="product-add-row">
               <div className="quantity-control large">
                 <button type="button" onClick={() => setSelectedQuantity((quantity) => Math.max(1, quantity - 1))}><Minus size={15} /></button>

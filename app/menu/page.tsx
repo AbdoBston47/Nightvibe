@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { MenuContact } from '../menu-contact';
 import { ArrowLeft, ArrowRight, Plus, X } from 'lucide-react';
 import {
   addOnLabel,
@@ -23,6 +24,7 @@ const copy = {
 
 export default function MenuPage() {
   const [language, setLanguage] = useState<MenuLanguage | null>(null);
+  const [takeaway, setTakeaway] = useState(false);
   const [activeCategory, setActiveCategory] = useState(menuCategories[0]);
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
 
@@ -71,6 +73,11 @@ export default function MenuPage() {
       </header>
 
       <section className="standalone-menu-hero">
+        <div className="language-switch" role="group" aria-label={language === 'sv' ? 'Beställningssätt' : 'Order type'}>
+          <button type="button" className={!takeaway ? 'active' : ''} aria-pressed={!takeaway} onClick={() => setTakeaway(false)}>{language === 'sv' ? 'På plats' : 'Dine in'}</button>
+          <button type="button" className={takeaway ? 'active' : ''} aria-pressed={takeaway} onClick={() => setTakeaway(true)}>Takeaway</button>
+        </div>
+        <p><MenuContact takeaway={takeaway} language={language} /></p>
         <span className="overline">Night Vibe · {t.menu}</span>
         <h1>{t.menu}<em>.</em></h1>
         <p>{language === 'sv' ? 'Kvällens smaker, skapade för att stanna kvar.' : 'Flavours made for evenings that deserve more.'}</p>

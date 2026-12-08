@@ -358,8 +358,8 @@ const addOnEnglish: Record<string, string> = {
 };
 
 export const menuText = {
-  sv: { language: 'Språk', menu: 'Meny', questions: 'Frågor om allergener eller ingredienser? Kontakta oss på info@nightvibe.se.', ingredients: 'Ingredienser', remove: 'Avmarkera det du vill ta bort', extras: 'Tillval', chooseExtra: 'Välj extra', glutenFree: 'Glutenfri', lessCheese: 'Mindre ost på pizzan', allergens: 'Allergener', allergyHelp: 'Kontakta personalen vid allergi', addCart: 'Lägg i varukorg' },
-  en: { language: 'Language', menu: 'Menu', questions: 'Questions about allergens or ingredients? Contact us at info@nightvibe.se.', ingredients: 'Ingredients', remove: 'Uncheck anything you would like removed', extras: 'Extras', chooseExtra: 'Choose additions', glutenFree: 'Gluten-free', lessCheese: 'Less cheese on the pizza', allergens: 'Allergens', allergyHelp: 'Please ask our staff about allergies', addCart: 'Add to cart' },
+  sv: { language: 'Språk', menu: 'Meny', questions: 'Frågor om allergener eller ingredienser? Fråga personalen eller ring restaurangen på', ingredients: 'Ingredienser', remove: 'Avmarkera det du vill ta bort', extras: 'Tillval', chooseExtra: 'Välj extra', glutenFree: 'Glutenfri', lessCheese: 'Mindre ost på pizzan', allergens: 'Allergener', allergyHelp: 'Kontakta personalen vid allergi', addCart: 'Lägg i varukorg' },
+  en: { language: 'Language', menu: 'Menu', questions: 'Questions about allergens or ingredients? Ask our staff or call the restaurant at', ingredients: 'Ingredients', remove: 'Uncheck anything you would like removed', extras: 'Extras', chooseExtra: 'Choose additions', glutenFree: 'Gluten-free', lessCheese: 'Less cheese on the pizza', allergens: 'Allergens', allergyHelp: 'Please ask our staff about allergies', addCart: 'Add to cart' },
 };
 
 export const categoryLabel = (category: string, language: MenuLanguage) => language === 'en' ? categoryEnglish[category] || category : category;
