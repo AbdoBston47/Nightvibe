@@ -20,6 +20,8 @@ import {
   itemName,
   menuCategories,
   menuItems,
+  spiritsCategory,
+  spiritGroups,
   menuText,
   type MenuItem,
   type MenuLanguage,
@@ -32,6 +34,7 @@ type CartEntry = {
   glutenFree: boolean;
   lessCheese: boolean;
   unitPrice: number;
+  choice?: string;
 };
 
 export default function Home() {
@@ -44,6 +47,7 @@ export default function Home() {
   const [selectedQuantity, setSelectedQuantity] = useState(1);
   const [removedIngredients, setRemovedIngredients] = useState<string[]>([]);
   const [selectedAddOns, setSelectedAddOns] = useState<string[]>([]);
+  const [selectedChoice, setSelectedChoice] = useState('');
   const [glutenFree, setGlutenFree] = useState(false);
   const [lessCheese, setLessCheese] = useState(false);
   const [cart, setCart] = useState<Record<string, CartEntry>>({});
@@ -125,6 +129,9 @@ export default function Home() {
   const cartItems = menuItems.filter((item) => cart[item.id]);
   const cartTotal = cartItems.reduce((sum, item) => sum + cart[item.id].unitPrice * cart[item.id].quantity, 0);
   const startOrder = (type: 'På plats' | 'Takeaway') => {
+    if (type === 'Takeaway' && activeCategory === spiritsCategory) {
+      setActiveCategory(menuCategories[0]);
+    }
     setOrderType(type);
     setOrderOpen(false);
     setShopOpen(true);
@@ -135,11 +142,13 @@ export default function Home() {
     setSelectedQuantity(1);
     setRemovedIngredients([]);
     setSelectedAddOns([]);
+    setSelectedChoice(item.choice?.options[0]?.name || '');
     setGlutenFree(false);
     setLessCheese(false);
   };
   const selectedExtras = selectedItem?.addOns?.filter((option) => selectedAddOns.includes(option.name)).reduce((sum, option) => sum + option.price, 0) || 0;
-  const selectedUnitPrice = (selectedItem?.price || 0) + selectedExtras + (glutenFree ? selectedItem?.glutenFree || 0 : 0);
+  const selectedChoicePrice = selectedItem?.choice?.options.find((option) => option.name === selectedChoice)?.price || 0;
+  const selectedUnitPrice = (selectedItem?.price || 0) + selectedExtras + selectedChoicePrice + (glutenFree ? selectedItem?.glutenFree || 0 : 0);
   const addToCart = (item: MenuItem, quantity = 1) => {
     setCart((current) => ({ ...current, [item.id]: {
       quantity: (current[item.id]?.quantity || 0) + quantity,
@@ -148,6 +157,7 @@ export default function Home() {
       glutenFree,
       lessCheese,
       unitPrice: selectedUnitPrice,
+      choice: selectedChoice || undefined,
     } }));
     setSelectedItem(null);
     setSelectedQuantity(1);
@@ -261,7 +271,6 @@ export default function Home() {
             src="/night-vibe-dining.png"
             alt="Fine dining på Night Vibe"
           />
-          <span>Kitchen / 01</span>
         </div>
         <div className="editorial-copy reveal">
           <span className="overline">The kitchen</span>
@@ -292,7 +301,6 @@ export default function Home() {
             Varje drink börjar med en idé och slutar i balans. Klassiska
             tekniker, oväntade råvaror och ett uttryck som är helt vårt eget.
           </p>
-          <span className="count">02 — Cocktails</span>
         </div>
         <div className="cocktail-photo reveal slide-right">
           <img
@@ -311,15 +319,15 @@ export default function Home() {
       <section className="billiards">
         <div className="billiards-bg" />
         <div className="billiards-copy reveal">
-          <span className="overline">After dinner</span>
+          <span className="overline">Sport Bar</span>
           <h2>
             One more
             <br />
             <em>round.</em>
           </h2>
           <p>
-            Biljardbordet väntar. Musiken fortsätter. Kvällen behöver ingen
-            sluttid.
+            Se matchen på storbild hos Night Vibe och njut av god mat och
+            cocktails.
           </p>
         </div>
       </section>
@@ -339,7 +347,7 @@ export default function Home() {
             </div>
             <div>
               <small>Öppettider</small>
-              <p>Måndag — stängt<br />Tisdag–fredag — 18:00–01:00<br />Lördag–söndag — 16:00–01:00</p>
+              <p>Alla dagar — 11:00–00:00</p>
             </div>
             <div>
               <small>Kontakt</small>
@@ -402,7 +410,7 @@ export default function Home() {
           </header>
 
           <nav className="shop-categories" aria-label="Beställningskategorier">
-            {menuCategories.map((category) => (
+            {(orderType === 'På plats' ? [...menuCategories, spiritsCategory] : menuCategories).map((category) => (
               <button className={activeCategory === category ? 'active' : ''} type="button" onClick={() => setActiveCategory(category)} key={category}>{categoryLabel(category, menuLanguage)}</button>
             ))}
           </nav>
@@ -414,17 +422,26 @@ export default function Home() {
                 <h2>{categoryLabel(activeCategory, menuLanguage)}</h2>
                 <p>{t.questions}</p>
               </div>
-              <div className="product-grid">
-                {menuItems.filter((item) => item.category === activeCategory).map((item) => (
-                  <button type="button" className="product-card" onClick={() => openProduct(item)} key={item.id}>
-                    <span className="product-number">{categoryLabel(item.category, menuLanguage)}</span>
-                    <h3>{itemName(item, menuLanguage)}</h3>
-                    <p>{itemDescription(item, menuLanguage)}</p>
-                    <strong>{item.price} kr</strong>
-                    <Plus size={18} />
-                  </button>
-                ))}
-              </div>
+              {(activeCategory === spiritsCategory ? spiritGroups : [null]).map((group) => {
+                const items = menuItems.filter((item) => item.category === activeCategory && (!group || group.ids.includes(item.id)));
+                return (
+                  <section key={group?.sv ?? activeCategory} className={group ? 'spirit-group' : undefined}>
+                    {group && <h3>{group[menuLanguage]}</h3>}
+                    {items.length === 0 && <p>{menuLanguage === 'sv' ? 'Kommer snart' : 'Coming soon'}</p>}
+                    <div className="product-grid">
+                      {items.map((item) => (
+                        <button type="button" className="product-card" onClick={() => openProduct(item)} key={item.id}>
+                          <span className="product-number">{categoryLabel(item.category, menuLanguage)}</span>
+                          <h3>{itemName(item, menuLanguage)}</h3>
+                          <p>{itemDescription(item, menuLanguage)}</p>
+                          <strong>{item.price > 0 ? `${item.price} kr` : 'Soon'}</strong>
+                          <Plus size={18} />
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+                );
+              })}
             </section>
 
             <aside className="cart-panel" aria-label="Varukorg">
@@ -442,6 +459,7 @@ export default function Home() {
                           {cart[item.id].lessCheese && `${menuLanguage === 'en' ? 'Less cheese' : 'Mindre ost'} · `}
                           {cart[item.id].removed.length > 0 && `${menuLanguage === 'en' ? 'Without' : 'Utan'}: ${cart[item.id].removed.map((ingredient) => ingredientLabel(ingredient, menuLanguage)).join(', ')} · `}
                           {cart[item.id].addOns.length > 0 && `Extra: ${cart[item.id].addOns.map((name) => addOnLabel(name, menuLanguage)).join(', ')}`}
+                          {cart[item.id].choice && `${cart[item.id].addOns.length > 0 ? ' · ' : ''}${addOnLabel(cart[item.id].choice, menuLanguage)}`}
                         </p>
                       )}
                       <div className="quantity-control">
@@ -506,6 +524,19 @@ export default function Home() {
                 </div>
               </div>
             )}
+            {selectedItem.choice && (
+              <div className="modifier-group">
+                <div className="modifier-heading"><span>{menuLanguage === 'en' ? (selectedItem.category === spiritsCategory ? 'Choose size' : 'Choose preparation') : selectedItem.choice.label}</span><small>{menuLanguage === 'en' ? 'Choose one option' : 'Välj ett alternativ'}</small></div>
+                <div className="modifier-grid">
+                  {selectedItem.choice.options.map((option) => (
+                    <label className="modifier-option" key={option.name}>
+                      <input type="radio" name={`choice-${selectedItem.id}`} checked={selectedChoice === option.name} onChange={() => setSelectedChoice(option.name)} />
+                      <span><strong>{addOnLabel(option.name, menuLanguage)}</strong>{selectedItem.price > 0 && <small>{option.price > 0 ? `+${option.price} kr` : '0 kr'}</small>}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
             {selectedItem.addOns && selectedItem.addOns.length > 0 && (
               <div className="modifier-group">
                 <div className="modifier-heading"><span>{t.extras}</span><small>{t.chooseExtra}</small></div>
@@ -526,7 +557,7 @@ export default function Home() {
                 <span>{selectedQuantity}</span>
                 <button type="button" onClick={() => setSelectedQuantity((quantity) => quantity + 1)}><Plus size={15} /></button>
               </div>
-              <button className="add-cart-button" type="button" onClick={() => addToCart(selectedItem, selectedQuantity)}>{t.addCart} · {selectedUnitPrice * selectedQuantity} kr</button>
+              <button className="add-cart-button" type="button" disabled={selectedItem.price === 0} onClick={() => addToCart(selectedItem, selectedQuantity)}>{selectedItem.price > 0 ? `${t.addCart} · ${selectedUnitPrice * selectedQuantity} kr` : 'Soon'}</button>
             </div>
           </div>
         </div>

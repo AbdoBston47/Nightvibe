@@ -3,12 +3,15 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Plus, X } from 'lucide-react';
 import {
+  addOnLabel,
   categoryLabel,
   ingredientLabel,
   itemDescription,
   itemName,
   menuCategories,
   menuItems,
+  spiritsCategory,
+  spiritGroups,
   type MenuItem,
   type MenuLanguage,
 } from '../menu-data';
@@ -74,24 +77,33 @@ export default function MenuPage() {
       </section>
 
       <nav className="standalone-categories" aria-label={t.menu}>
-        {menuCategories.map((category) => (
+        {[...menuCategories, spiritsCategory].map((category) => (
           <button className={activeCategory === category ? 'active' : ''} type="button" onClick={() => setActiveCategory(category)} key={category}>{categoryLabel(category, language)}</button>
         ))}
       </nav>
 
       <section className="standalone-products">
         <div className="standalone-heading">
-          <span>{String(menuCategories.indexOf(activeCategory) + 1).padStart(2, '0')}</span>
+          {activeCategory !== spiritsCategory && <span>{String(menuCategories.indexOf(activeCategory) + 1).padStart(2, '0')}</span>}
           <h2>{categoryLabel(activeCategory, language)}</h2>
         </div>
-        <div className="standalone-product-grid">
-          {menuItems.filter((item) => item.category === activeCategory).map((item) => (
-            <button type="button" className="standalone-product" onClick={() => setSelectedItem(item)} key={item.id}>
-              <div><h3>{itemName(item, language)}</h3><p>{itemDescription(item, language)}</p></div>
-              <strong>{item.price} kr</strong><Plus size={18} />
-            </button>
-          ))}
-        </div>
+        {(activeCategory === spiritsCategory ? spiritGroups : [null]).map((group) => {
+          const items = menuItems.filter((item) => item.category === activeCategory && (!group || group.ids.includes(item.id)));
+          return (
+            <section key={group?.sv ?? activeCategory} className={group ? 'spirit-group' : undefined}>
+              {group && <h3>{group[language]}</h3>}
+              {items.length === 0 && <p>{language === 'sv' ? 'Kommer snart' : 'Coming soon'}</p>}
+              <div className="standalone-product-grid">
+                {items.map((item) => (
+                  <button type="button" className="standalone-product" onClick={() => setSelectedItem(item)} key={item.id}>
+                    <div><h3>{itemName(item, language)}</h3><p>{itemDescription(item, language)}</p></div>
+                    <strong>{item.price > 0 ? `${item.price} kr` : 'Soon'}</strong><Plus size={18} />
+                  </button>
+                ))}
+              </div>
+            </section>
+          );
+        })}
       </section>
 
       {selectedItem && (
@@ -101,8 +113,9 @@ export default function MenuPage() {
             <span className="overline">{categoryLabel(selectedItem.category, language)}</span>
             <h2>{itemName(selectedItem, language)}</h2>
             <p>{itemDescription(selectedItem, language)}</p>
-            <div className="standalone-modal-price"><span>{t.ingredients}</span><strong>{selectedItem.price} kr</strong></div>
+            <div className="standalone-modal-price"><span>{t.ingredients}</span><strong>{selectedItem.price > 0 ? `${selectedItem.price} kr` : 'Soon'}</strong></div>
             <div className="standalone-ingredients">{selectedItem.ingredients.map((ingredient) => <span key={ingredient}>{ingredientLabel(ingredient, language)}</span>)}</div>
+            {selectedItem.choice && <div className="standalone-ingredients">{selectedItem.choice.options.map((option) => <span key={option.name}>{addOnLabel(option.name, language)}</span>)}</div>}
           </article>
         </div>
       )}

@@ -10,6 +10,7 @@ export type MenuItem = {
   addOns?: AddOn[];
   glutenFree?: number;
   lessCheese?: boolean;
+  choice?: { label: string; options: AddOn[] };
 };
 
 const pizzaAddOns: AddOn[] = [
@@ -40,30 +41,79 @@ const make = (id: string, category: string, name: string, price: number, ingredi
 });
 
 export const menuCategories = [
-  'Sallad', 'Pasta', 'Flatbread Pizza', 'Alltid', 'Wraps',
-  'Grillade mackor', 'Veganskt', 'Barnmeny', 'Dryck', 'Sött',
+  'Kalla Tapas', 'Varma Tapas', 'Sallad', 'Pasta', 'Flatbread Pizza', 'Wraps',
+  'Veganskt', 'Barnmeny', 'Dryck', 'Sött',
 ];
 
+export const spiritsCategory = 'Spritmeny';
+export const spiritGroups = [
+  { sv: 'Vodka', en: 'Vodka', ids: ['espresso-martini', 'vodka-red-bull', 'white-russian'] },
+  { sv: 'Whisky', en: 'Whisky', ids: ['whiskey-sour', 'whiskey-cola', 'irish-coffee'] },
+  { sv: 'Tequila', en: 'Tequila', ids: ['margarita'] },
+  { sv: 'Gin', en: 'Gin', ids: ['gin-tonic'] },
+  { sv: 'Rom', en: 'Rum', ids: ['mojito', 'strawberry-mojito', 'mango-apelsin'] },
+  { sv: 'Öl', en: 'Beer', ids: ['beer-corona', 'beer-falcon', 'beer-mariestads', 'beer-norrlands-guld', 'beer-eriksberg'] },
+  { sv: 'Vin', en: 'Wine', ids: ['white-wine', 'red-wine', 'rose-wine'] },
+];
+
+const spiritSize: MenuItem['choice'] = {
+  label: 'Välj storlek',
+  options: [{ name: '4 cl', price: 0 }, { name: '6 cl', price: 0 }],
+};
+
 export const menuItems: MenuItem[] = [
-  make('salad-chevre', 'Sallad', 'Chèvre & valnötter sallad', 125, ['Chèvre', 'kålmix', 'sallad', 'tomat', 'rödlök', 'mango', 'granatäpple', 'bönmix', 'honungsrostade valnötter', 'senapsvinägrett', 'gulbetor', 'mâchesallad', 'balsamico'], { addOns: saladAddOns }),
+  make('beer-corona', spiritsCategory, 'Corona', 0, []),
+  make('beer-falcon', spiritsCategory, 'Falcon', 0, []),
+  make('beer-mariestads', spiritsCategory, 'Mariestads', 0, []),
+  make('beer-norrlands-guld', spiritsCategory, 'Norrlands Guld', 0, []),
+  make('beer-eriksberg', spiritsCategory, 'Eriksberg', 0, []),
+  make('espresso-martini', spiritsCategory, 'Espresso Martini', 0, ['vodka', 'kaffelikör', 'färskbryggd espresso']),
+  make('vodka-red-bull', spiritsCategory, 'Vodka Red Bull', 0, ['vodka', 'Red Bull'], { choice: spiritSize }),
+  make('white-russian', spiritsCategory, 'White Russian', 0, ['vodka', 'kaffelikör', 'grädde eller mjölk']),
+  make('mojito', spiritsCategory, 'Mojito', 0, ['ljus rom', 'färsk mynta', 'lime', 'sockerlag', 'sodavatten'], { choice: spiritSize }),
+  make('strawberry-mojito', spiritsCategory, 'Strawberry Mojito', 0, ['ljus rom', 'färsk mynta', 'lime', 'jordgubbssirap', 'sockerlag', 'sodavatten'], { choice: spiritSize }),
+  make('mango-apelsin', spiritsCategory, 'Mango Apelsin', 0, ['ljus rom', 'apelsinjuice', 'mangosirap'], { choice: spiritSize }),
+  make('gin-tonic', spiritsCategory, 'Gin & Tonic (GT)', 0, ['gin', 'tonicvatten', 'is', 'lime'], { choice: spiritSize }),
+  make('margarita', spiritsCategory, 'Margarita', 0, ['tequila', 'Cointreau', 'limejuice'], { choice: spiritSize }),
+  make('whiskey-sour', spiritsCategory, 'Whiskey Sour', 0, ['bourbon', 'citronjuice', 'sockerlag', 'äggvita för ett krämigt skum']),
+  make('whiskey-cola', spiritsCategory, 'Whiskey Cola', 0, ['whiskey', 'cola'], { choice: spiritSize }),
+  make('irish-coffee', spiritsCategory, 'Irish Coffee', 0, ['irländsk whiskey', 'varmt kaffe', 'farinsocker', 'lättvispad grädde på toppen']),
+  make('white-wine', spiritsCategory, 'Vitt vin', 0, []),
+  make('red-wine', spiritsCategory, 'Rött vin', 0, []),
+  make('rose-wine', spiritsCategory, 'Rosévin', 0, []),
+  make('cold-hummus', 'Kalla Tapas', 'Hummus', 75, ['kikärtspuré', 'sesampasta', 'citron', 'toppad med olivolja']),
+  make('cold-tabbouleh', 'Kalla Tapas', 'Tabbouleh', 90, ['traditionell libanesisk sallad', 'hackad persilja', 'tomater', 'gul lök', 'mynta', 'bulgur']),
+  make('cold-fatouch', 'Kalla Tapas', 'Fatouch', 90, ['traditionell libanesisk sallad', 'friterat bröd']),
+  make('cold-tzatziki', 'Kalla Tapas', 'Tzatziki', 75, ['traditionell yoghurt', 'gurka', 'toppad med olivolja']),
+  make('cold-baba-ghanoush', 'Kalla Tapas', 'Baba Ghanoush', 75, ['auberginepuré', 'sesampasta', 'citron', 'toppad med olivolja']),
+  make('cold-labneh', 'Kalla Tapas', 'Labneh', 75, ['libanesisk yoghurt', 'toppad med olivolja']),
+  make('cold-muhammara', 'Kalla Tapas', 'Muhammara', 75, ['krämig stark rödpaprikadipp', 'valnötter', 'vitlök', 'granatäppelsirap']),
+  make('cold-warak-enab', 'Kalla Tapas', 'Warak Enab', 75, ['vinbladsdolmar', 'ris', 'tomater', 'persilja']),
+  make('cold-creme-toum', 'Kalla Tapas', 'Creme Toum', 75, ['vitlökskräm']),
+
+  make('hot-halloumi', 'Varma Tapas', 'Halloumi', 85, ['halloumiost'], { choice: { label: 'Välj tillagning', options: [{ name: 'Grillad', price: 0 }, { name: 'Friterad', price: 0 }] } }),
+  make('hot-rakakat', 'Varma Tapas', 'Rakakat Jebneh', 85, ['krispiga rullar', 'ost']),
+  make('hot-falafel', 'Varma Tapas', 'Falafel', 85, ['friterad pastej', 'kikärtor', 'bönor']),
+  make('hot-hummus-lahme', 'Varma Tapas', 'Hummus Bel Lahme', 119, ['hummus', 'tärnat kött']),
+  make('hot-jwaneh', 'Varma Tapas', 'Jwaneh Moklieh', 85, ['friterade kycklingvingar på libanesiskt vis']),
+  make('hot-kebbe', 'Varma Tapas', 'Kebbe Trabelsieh', 85, ['friterade kebbeh-bollar', 'köttfärs']),
+  make('hot-fatayer', 'Varma Tapas', 'Fatayer', 85, ['friterade piroger', 'spenat']),
+  make('hot-sambousik', 'Varma Tapas', 'Sambousik Bel Lahmeh', 85, ['friterade piroger', 'köttfärs']),
+  make('hot-habbat', 'Varma Tapas', 'Habbat Jebneh', 85, ['friterade piroger', 'chili', 'ost']),
+  make('hot-mozzarella', 'Varma Tapas', 'Mozzarella Moklieh', 85, ['friterad mozzarellaost']),
+  make('hot-calamares', 'Varma Tapas', 'Calamares', 90, ['friterad bläckfisk', 'limeaioli']),
+  make('hot-nuggets', 'Varma Tapas', 'Kycklingnuggets', 85, []),
+  make('hot-meze-plate', 'Varma Tapas', 'Meze Tallrik', 249, ['tabbouleh', 'hummus', 'labneh', 'muhammara', 'baba ghanoush', 'rakakat jebneh', 'kebbe trabelsieh', 'fatayer', 'sambousik bel lahmeh']),
+
   make('salad-avocado', 'Sallad', 'Avokado & hummussallad', 125, ['avokado', 'kålmix', 'sallad', 'tomat', 'picklad lök', 'mango', 'bönmix', 'grönärtshummus', 'sesamfrön', 'senapsvinägrett', 'vitlökscrème'], { addOns: saladAddOns }),
   make('salad-caesar-chicken', 'Sallad', 'Caesarsallad kyckling', 125, ['kyckling', 'romansallad', 'baconflakes', 'caesardressing', 'tomat', 'Grana Padano', 'krutonger'], { addOns: saladAddOns }),
-  make('salad-caesar-shrimp', 'Sallad', 'Caesarsallad räkor', 165, ['räkor', 'romansallad', 'baconflakes', 'caesardressing', 'tomat', 'Grana Padano', 'krutonger'], { addOns: saladAddOns }),
   make('salad-chicken-feta', 'Sallad', 'Kyckling & fetaost sallad', 125, ['kyckling', 'kålmix', 'sallad', 'tomat', 'rödlök', 'mango', 'fetaost', 'bönmix', 'cashewnötter', 'senapsvinägrett', 'vitlökscrème', 'gulbetor'], { addOns: saladAddOns }),
   make('salad-halloumi', 'Sallad', 'Halloumi & avokado sallad', 125, ['kålmix', 'sallad', 'tomat', 'halloumi', 'avokado', 'grönärtshummus', 'mango', 'picklad rödlök', 'bönmix', 'gulbetor', 'senapsvinägrett', 'myntayoghurt'], { addOns: saladAddOns }),
   make('salad-falafel', 'Sallad', 'Falafel & hummus sallad', 125, ['falafel', 'kålmix', 'sallad', 'tomat', 'picklad rödlök', 'bönmix', 'mango', 'grönärtshummus', 'granatäpple', 'senapsvinägrett', 'myntayoghurt'], { addOns: saladAddOns }),
-  make('salad-shrimp-avocado', 'Sallad', 'Räkor & avokado sallad', 165, ['sallad', 'kålmix', 'räkor', 'tomat', 'ägg', 'rödlök', 'mango', 'bönmix', 'citron', 'avokado', 'myntayoghurt', 'gulbetor', 'senapsvinägrett'], { addOns: saladAddOns }),
 
-  make('pasta-pesto', 'Pasta', 'Creamy pesto tortiglioni', 155, ['pesto', 'svamp', 'chiliflakes', 'färsk vitlök', 'pinjenötter', 'Grana Padano', 'persilja'], { addOns: pastaAddOns, glutenFree: 20 }),
-  make('pasta-monthly', 'Pasta', 'Scampi Piccante', 135, ['scampi', 'sambal', 'citron', 'Grana Padano', 'persilja'], { addOns: pastaAddOns, glutenFree: 20 }),
-  make('pasta-chicken-pesto', 'Pasta', 'Kyckling pesto pasta', 169, ['tortiglioni', 'kyckling', 'parmesansås', 'pesto', 'Grana Padano', 'persilja'], { addOns: pastaAddOns, glutenFree: 20 }),
-  make('pasta-salsiccia', 'Pasta', 'Salsiccia tryffel tagliatelle', 165, ['salsiccia', 'tryffelsås', 'svamp', 'vitlök', 'chiliflakes', 'Grana Padano', 'persilja'], { addOns: pastaAddOns, glutenFree: 20 }),
-  make('pasta-carbonara', 'Pasta', 'Linguini carbonara', 159, ['pancetta', 'parmesansås', 'Grana Padano', 'äggula', 'persilja'], { addOns: pastaAddOns, glutenFree: 20 }),
+  make('pasta-carbonara', 'Pasta', 'Carbonara Pasta', 159, ['pancetta', 'parmesansås', 'Grana Padano', 'äggula', 'persilja'], { addOns: pastaAddOns, glutenFree: 20 }),
   make('pasta-alfredo', 'Pasta', 'Chicken Alfredo tagliatelle', 169, ['panerad kyckling', 'parmesan- och citronsås', 'Grana Padano', 'chiliflakes', 'vitlök', 'persilja'], { addOns: pastaAddOns, glutenFree: 20 }),
   make('pasta-beef', 'Pasta', 'Oxfilé tagliatelle', 198, ['tryffelsås', 'oxfilé', 'svamp', 'Grana Padano', 'persilja', 'chiliflakes'], { addOns: pastaAddOns, glutenFree: 20 }),
-  make('pasta-scampi', 'Pasta', 'Scampi limone linguini', 179, ['linguini', 'vannameiräkor', 'vitlök', 'chiliflakes', 'parmesan- och citronsås', 'Grana Padano', 'persilja'], { addOns: pastaAddOns, glutenFree: 20 }),
-  make('pasta-burrata', 'Pasta', 'Burrata linguini', 159, ['tomatsås', 'chiliflakes', 'vitlök', 'burrata', 'Grana Padano', 'persilja'], { addOns: pastaAddOns, glutenFree: 20 }),
-  make('pasta-vodka', 'Pasta', 'Vodka tortiglioni', 159, ['pancetta', 'vodkasås', 'chiliflakes', 'vitlök', 'Grana Padano', 'persilja'], { addOns: pastaAddOns, glutenFree: 20 }),
 
   make('pizza-margherita', 'Flatbread Pizza', 'Margherita flatbread pizza', 130, ['tomatsås', 'pizzaost', 'Grana Padano', 'ruccola'], { addOns: pizzaAddOns, glutenFree: 35, lessCheese: true }),
   make('pizza-monthly', 'Flatbread Pizza', 'Pancetta & Tartufo', 135, ['pizzaost', 'pancetta', 'tryffelcrème', 'krispig grönkål', 'Grana Padano'], { addOns: pizzaAddOns, glutenFree: 35, lessCheese: true }),
@@ -84,31 +134,14 @@ export const menuItems: MenuItem[] = [
   make('pizza-shrimp', 'Flatbread Pizza', 'Räkan flatbread pizza', 169, ['tomatsås', 'pizzaost', 'räkor', 'chiliaioli', 'ruccola', 'Grana Padano', 'citron'], { addOns: pizzaAddOns, glutenFree: 35, lessCheese: true }),
   make('pizza-scampi', 'Flatbread Pizza', 'Scampi bianco pizza', 165, ['pizzaost', 'sambal', 'vitlök', 'vannameiräkor', 'aioli', 'persilja', 'Grana Padano', 'citron'], { addOns: pizzaAddOns, glutenFree: 35, lessCheese: true }),
 
-  make('always-mocca', 'Alltid', 'Moccatallrik', 125, ['kyckling', 'keso', 'bönmix', 'ägg', 'honungsrostade valnötter', 'grönärtshummus', 'kålmix', 'sallad', 'rödlök', 'gulbetor', 'tomat', 'senapsvinägrett'], { addOns: saladAddOns }),
-  make('always-bulgur', 'Alltid', 'Grillad kyckling med bulgur', 125, ['kyckling', 'bulgur', 'myntayoghurt', 'kålmix', 'sallad', 'fetaost', 'rödlök', 'gulbetor', 'tomat', 'senapsvinägrett'], { addOns: saladAddOns }),
-  make('always-nachos-beef', 'Alltid', 'Nachotallrik nötfärs', 125, ['tortillachips', 'tacofärs', 'sallad', 'cheddarsås', 'salsa', 'gräddfil', 'picklad rödlök', 'jalapeño']),
-  make('always-nachos-vego', 'Alltid', 'Nachotallrik vegetarisk', 125, ['tortillachips', 'vegobites', 'cheddarsås', 'salsa', 'gräddfil', 'picklad rödlök', 'jalapeño']),
-  make('always-nachos-vegan', 'Alltid', 'Nachos vegan', 125, ['tortillachips', 'vegobites', 'vegansk ost', 'sallad', 'picklad rödlök', 'jalapeño', 'salsa', 'vitlökscrème']),
-  make('always-lasagne', 'Alltid', 'Lasagne al forno', 125, ['lasagne', 'sallad', 'kålmix', 'rödlök', 'tomat', 'senapsvinägrett', 'Grana Padano', 'vitlökscrème']),
-  make('always-charcuterie', 'Alltid', 'Charktallrik', 159, ['urval av charkuterier', 'delikatesser']),
-
-  make('wrap-caesar', 'Wraps', 'Caesar wrap', 128, ['panerad kyckling', 'romansallad', 'caesardressing', 'rödlök', 'lantchips', 'Grana Padano'], { addOns: saladAddOns }),
-  make('wrap-crispy', 'Wraps', 'Crispy chicken wrap', 128, ['panerad kyckling', 'sallad', 'rödlök', 'vitlökscrème', 'lantchips', 'het BBQ-sås'], { addOns: saladAddOns }),
-  make('wrap-tuna', 'Wraps', 'Tuna & egg wrap', 125, ['tonfiskröra', 'ägg', 'sallad', 'rödlök', 'chips', 'jalapeño']),
-  make('wrap-falafel', 'Wraps', 'Falafel & myntayoghurt wrap', 125, ['falafel', 'sallad', 'picklad rödlök', 'lantchips', 'myntayoghurt', 'grönärtshummus']),
-
-  make('toast-skagen', 'Grillade mackor', 'Toast Skagen', 110, ['surdegsbröd', 'skagenröra', 'rödlök', 'citron', 'dill']),
-  make('toast-avocado-feta', 'Grillade mackor', 'Avokado & fetaost toast', 105, ['surdegsbröd', 'fetaost', 'avokado', 'chiliflakes', 'citron', 'granatäpple']),
-  make('toast-avocado-egg', 'Grillade mackor', 'Avokado & ägg toast', 98, ['surdegsbröd', 'cream cheese', 'avokado', 'chiliflakes', 'citron', 'ägg', 'Grana Padano']),
-  make('toast-avocado-burrata', 'Grillade mackor', 'Avokado & burrata toast', 109, ['surdegsbröd', 'avokado', 'burrata', 'chiliflakes', 'citron', 'sesamfrön']),
-  make('toast-spicy-tuna', 'Grillade mackor', 'Spicy tuna toast', 115, ['surdegsbröd', 'tonfiskröra', 'pesto', 'avokado', 'chiliflakes', 'persilja', 'rödlök', 'citron', 'jalapeño']),
-  make('toast-garlic', 'Grillade mackor', 'Vitlöksbröd', 75, ['surdegsbröd', 'Grana Padano', 'persilja', 'aioli']),
-  make('toast-chicken-pesto', 'Grillade mackor', 'Kyckling & pesto schiacciata', 128, ['kyckling', 'cream cheese', 'ost', 'pesto', 'sallad', 'kålmix', 'rödlök', 'tomat', 'senapsvinägrett', 'vitlökscrème']),
-  make('toast-ham-cheese', 'Grillade mackor', 'Ost & skinka schiacciata', 125, ['dijonsenap', 'cream cheese', 'ost', 'skinka', 'sallad', 'rödlök', 'tomat', 'senapsvinägrett', 'vitlökscrème']),
+  make('wrap-falafel', 'Wraps', 'Falafel Wrap', 139, []),
+  make('wrap-chicken-shawerma', 'Wraps', 'Kyckling Shawerma Wrap', 139, []),
+  make('wrap-kebab', 'Wraps', 'Kebab Wrap', 139, []),
+  make('wrap-beef-shawerma', 'Wraps', 'Beef Shawerma Wrap', 139, []),
+  make('night-vibe-special', 'Wraps', 'Night Vibe Special', 239, []),
 
   make('vegan-margherita', 'Veganskt', 'Margherita vegan pizza', 130, ['tomatsås', 'vegansk ost', 'mâchesallad'], { addOns: pizzaAddOns, glutenFree: 35 }),
   make('vegan-bbq', 'Veganskt', 'Vegan BBQ pizza', 159, ['BBQ-sås', 'vegansk ost', 'vegobites', 'avokado', 'vitlökscrème', 'ruccola'], { addOns: pizzaAddOns, glutenFree: 35 }),
-  make('vegan-nachos', 'Veganskt', 'Nachos vegan', 125, ['tortillachips', 'vegobites', 'vegansk ost', 'sallad', 'picklad rödlök', 'jalapeño', 'salsa', 'vitlökscrème']),
   make('vegan-pasta', 'Veganskt', 'Spicy vegan pasta', 159, ['linguini', 'tomatsås', 'vitlök', 'chiliflakes', 'vegobites', 'persilja'], { glutenFree: 20 }),
   make('vegan-wrap', 'Veganskt', 'Vegan falafel wrap', 125, ['tortillabröd', 'sallad', 'rödlök', 'hummus', 'falafel']),
   make('vegan-salad', 'Veganskt', 'Vego sallad', 125, ['avokado', 'grönärtshummus', 'sesamfrön', 'sallad', 'kålmix', 'bönmix', 'mango', 'tomat', 'senapsvinägrett', 'vegansk vitlökscrème']),
@@ -181,17 +214,22 @@ export const menuItems: MenuItem[] = [
 export type MenuLanguage = 'sv' | 'en';
 
 const categoryEnglish: Record<string, string> = {
+  'Kalla Tapas': 'Cold Tapas', 'Varma Tapas': 'Hot Tapas',
   Sallad: 'Salads', Pasta: 'Pasta', 'Flatbread Pizza': 'Flatbread Pizza',
-  Alltid: 'Mocca Classics', Wraps: 'Wraps', 'Grillade mackor': 'Grilled Sandwiches',
+  Wraps: 'Wraps',
   Veganskt: 'Vegan', Barnmeny: 'Kids Menu', Dryck: 'Drinks', Sött: 'Desserts',
+  [spiritsCategory]: 'Spirits',
 };
 
 const nameEnglish: Record<string, string> = {
-  'salad-chevre': 'Goat Cheese & Walnut Salad', 'salad-avocado': 'Avocado & Hummus Salad',
-  'salad-caesar-chicken': 'Chicken Caesar Salad', 'salad-caesar-shrimp': 'Shrimp Caesar Salad',
+  'mango-apelsin': 'Mango Orange',
+  'white-wine': 'White Wine', 'red-wine': 'Red Wine', 'rose-wine': 'Rosé Wine',
+  'hot-nuggets': 'Chicken Nuggets', 'hot-meze-plate': 'Meze Platter',
+  'salad-avocado': 'Avocado & Hummus Salad',
+  'salad-caesar-chicken': 'Chicken Caesar Salad',
   'salad-chicken-feta': 'Chicken & Feta Salad', 'salad-halloumi': 'Halloumi & Avocado Salad',
-  'salad-falafel': 'Falafel & Hummus Salad', 'salad-shrimp-avocado': 'Shrimp & Avocado Salad',
-  'pasta-chicken-pesto': 'Chicken Pesto Pasta', 'pasta-beef': 'Beef Tenderloin Tagliatelle',
+  'salad-falafel': 'Falafel & Hummus Salad',
+  'pasta-beef': 'Beef Tenderloin Tagliatelle',
   'pizza-chevre': 'Goat Cheese Flatbread Pizza', 'pizza-pulled-beef': 'Pulled Beef Flatbread Pizza',
   'pizza-oxen': 'Beef Tenderloin Flatbread Pizza', 'pizza-shrimp': 'Shrimp Flatbread Pizza',
   'always-mocca': 'Mocca Plate', 'always-bulgur': 'Grilled Chicken with Bulgur',
@@ -208,10 +246,7 @@ const nameEnglish: Record<string, string> = {
   'drink-raspberry-soda': 'Raspberry Soda', 'drink-loka-natural': 'Loka Still Water',
   'drink-loka-lemon': 'Loka Lemon', 'drink-loka-pear': 'Loka Pear',
   'drink-orange': 'Orange Juice', 'drink-apple': 'Kullamust Apple',
-  'pasta-pesto': 'Creamy Pesto Tortiglioni', 'pasta-monthly': 'Spicy Scampi Pasta',
-  'pasta-salsiccia': 'Salsiccia Truffle Tagliatelle', 'pasta-carbonara': 'Linguine Carbonara',
-  'pasta-alfredo': 'Chicken Alfredo Tagliatelle', 'pasta-scampi': 'Scampi Lemon Linguine',
-  'pasta-burrata': 'Burrata Linguine', 'pasta-vodka': 'Vodka Tortiglioni',
+  'pasta-alfredo': 'Chicken Alfredo Tagliatelle',
   'pizza-margherita': 'Margherita Flatbread Pizza', 'pizza-monthly': 'Pancetta & Truffle Flatbread',
   'pizza-capricciosa': 'Capricciosa Flatbread Pizza', 'pizza-tonno': 'Spicy Tuna Flatbread Pizza',
   'pizza-funghi': 'Mushroom & Truffle Flatbread Pizza', 'pizza-dolce-brie': 'Sweet Brie Flatbread Pizza',
@@ -219,13 +254,12 @@ const nameEnglish: Record<string, string> = {
   'pizza-diavola': 'Diavola Flatbread Pizza', 'pizza-salsiccia': 'Salsiccia Bianco Flatbread Pizza',
   'pizza-bbq-chicken': 'BBQ Chicken Flatbread Pizza', 'pizza-calabria': 'Spicy Calabria Flatbread Pizza',
   'pizza-prosciutto': 'Prosciutto Flatbread Pizza', 'pizza-scampi': 'Scampi Bianco Flatbread Pizza',
-  'wrap-caesar': 'Chicken Caesar Wrap', 'wrap-crispy': 'Crispy Chicken Wrap',
-  'wrap-tuna': 'Tuna & Egg Wrap', 'wrap-falafel': 'Falafel & Mint Yoghurt Wrap',
+  'wrap-chicken-shawerma': 'Chicken Shawerma Wrap',
   'toast-skagen': 'Skagen Shrimp Toast', 'toast-avocado-feta': 'Avocado & Feta Toast',
   'toast-avocado-egg': 'Avocado & Egg Toast', 'toast-avocado-burrata': 'Avocado & Burrata Toast',
   'toast-spicy-tuna': 'Spicy Tuna Toast', 'vegan-margherita': 'Vegan Margherita Pizza',
-  'vegan-nachos': 'Vegan Nacho Plate', 'vegan-pasta': 'Spicy Vegan Pasta',
-  'vegan-wrap': 'Vegan Falafel Wrap', 'always-nachos-vegan': 'Vegan Nacho Plate',
+  'vegan-pasta': 'Spicy Vegan Pasta',
+  'vegan-wrap': 'Vegan Falafel Wrap',
   'kids-alfredo': 'Kids Chicken Alfredo',
   'drink-limonata': 'Organic Limonata Soda', 'drink-melagrana': 'Organic Pomegranate Soda',
   'drink-mandarin': 'Organic Mandarin Soda', 'drink-redbull-raspberry': 'Red Bull Raspberry Sugarfree',
@@ -248,6 +282,26 @@ const nameEnglish: Record<string, string> = {
 };
 
 const ingredientEnglish: Record<string, string> = {
+  'kaffelikör': 'coffee liqueur', 'färskbryggd espresso': 'freshly brewed espresso',
+  'grädde eller mjölk': 'cream or milk', 'ljus rom': 'white rum', 'färsk mynta': 'fresh mint',
+  'sockerlag': 'simple syrup', 'sodavatten': 'soda water', 'jordgubbssirap': 'strawberry syrup',
+  'apelsinjuice': 'orange juice', 'mangosirap': 'mango syrup',
+  'tonicvatten': 'tonic water', 'is': 'ice', 'limejuice': 'lime juice',
+  'citronjuice': 'lemon juice', 'äggvita för ett krämigt skum': 'egg white for a creamy foam',
+  'irländsk whiskey': 'Irish whiskey', 'varmt kaffe': 'hot coffee',
+  'farinsocker': 'brown sugar', 'lättvispad grädde på toppen': 'topped with lightly whipped cream',
+  'kikärtspuré': 'chickpea purée', 'sesampasta': 'sesame paste', 'toppad med olivolja': 'topped with olive oil',
+  'traditionell libanesisk sallad': 'traditional Lebanese salad', 'hackad persilja': 'chopped parsley',
+  'tomater': 'tomatoes', 'gul lök': 'yellow onion', 'mynta': 'mint', 'friterat bröd': 'fried bread',
+  'traditionell yoghurt': 'traditional yoghurt', 'gurka': 'cucumber', 'auberginepuré': 'aubergine purée',
+  'libanesisk yoghurt': 'Lebanese yoghurt', 'krämig stark rödpaprikadipp': 'creamy spicy red pepper dip',
+  'granatäppelsirap': 'pomegranate molasses', 'vinbladsdolmar': 'stuffed vine leaves', 'ris': 'rice',
+  'vitlökskräm': 'garlic cream', 'halloumiost': 'halloumi cheese', 'krispiga rullar': 'crispy rolls',
+  'friterad pastej': 'fried patties', 'kikärtor': 'chickpeas', 'bönor': 'beans', 'tärnat kött': 'diced meat',
+  'friterade kycklingvingar på libanesiskt vis': 'Lebanese-style fried chicken wings',
+  'friterade kebbeh-bollar': 'fried kebbeh balls', 'köttfärs': 'minced meat', 'friterade piroger': 'fried pastries',
+  'spenat': 'spinach', 'chili': 'chilli', 'friterad mozzarellaost': 'fried mozzarella cheese',
+  'friterad bläckfisk': 'fried calamari', 'limeaioli': 'lime aioli',
   'chèvre': 'goat cheese', 'kålmix': 'cabbage mix', 'sallad': 'lettuce', 'tomat': 'tomato',
   'rödlök': 'red onion', 'picklad rödlök': 'pickled red onion', 'mango': 'mango',
   'granatäpple': 'pomegranate', 'bönmix': 'bean mix', 'honungsrostade valnötter': 'honey-roasted walnuts',
@@ -296,6 +350,7 @@ const ingredientEnglish: Record<string, string> = {
 };
 
 const addOnEnglish: Record<string, string> = {
+  Grillad: 'Grilled', Friterad: 'Fried',
   Ost: 'Cheese', Kyckling: 'Chicken', 'Mild salami': 'Mild salami', Svamp: 'Mushrooms',
   'Vegansk ost': 'Vegan cheese', Ruccola: 'Rocket', Oxfilé: 'Beef tenderloin',
   'Extra pasta': 'Extra pasta', 'Färsk vitlök': 'Fresh garlic', Pinjenötter: 'Pine nuts',
