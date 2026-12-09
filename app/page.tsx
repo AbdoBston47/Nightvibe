@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Booking from './boka/booking';
 import { MenuContact } from './menu-contact';
 import {
   ArrowDown,
@@ -195,6 +196,7 @@ export default function Home() {
           <a href="/menu" onClick={closeMenu}>
             Meny
           </a>
+          <a href="#boka" onClick={closeMenu}>Boka bord</a>
           <a href="#visit" onClick={closeMenu}>
             Kontakt
           </a>
@@ -564,6 +566,7 @@ export default function Home() {
         </div>
       )}
 
+      <Booking />
       <footer>
         <img src="/night-vibe-logo.png" alt="Night Vibe" />
         <div>

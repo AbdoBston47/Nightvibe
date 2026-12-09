@@ -1,0 +1,110 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { menuItems, spiritsCategory } from '../menu-data';
+import styles from './booking.module.css';
+
+type Place = { id: string; label: string; seats: number; x: number; y: number };
+type Booking = { table: string; date: string; time: string; guests: number; items: string[] };
+const layoutKey = 'night-vibe-booking-demo-layout';
+const bookingKey = 'night-vibe-booking-demo-reservations';
+const sample: Place[] = [
+  { id: '1', label: 'Bord 1', seats: 2, x: 25, y: 30 },
+  { id: '2', label: 'Bord 2', seats: 4, x: 65, y: 30 },
+  { id: '3', label: 'Bar', seats: 0, x: 75, y: 75 },
+  { id: '4', label: 'Ingång', seats: 0, x: 20, y: 80 },
+];
+const times = Array.from({ length: 12 }, (_, i) => `${11 + i}:00`);
+
+export default function BookingPage() {
+  const [layout, setLayout] = useState(sample);
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [edit, setEdit] = useState(false);
+  const [selected, setSelected] = useState('');
+  const [date, setDate] = useState('');
+  const [time, setTime] = useState('18:00');
+  const [guests, setGuests] = useState(2);
+  const [preorder, setPreorder] = useState(false);
+  const [items, setItems] = useState<string[]>([]);
+  const [message, setMessage] = useState('');
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Stockholm' }).format(new Date());
+  useEffect(() => {
+    try {
+      setLayout(JSON.parse(localStorage.getItem(layoutKey) ?? 'null') ?? sample);
+      setBookings(JSON.parse(localStorage.getItem(bookingKey) ?? '[]'));
+    } catch { setMessage('Kunde inte läsa sparade testuppgifter.'); }
+  }, []);
+
+  const available = (place: Place) => place.seats >= guests && !bookings.some(
+    (booking) => booking.table === place.id && booking.date === date &&
+      Math.abs(parseInt(booking.time) - parseInt(time)) < 2,
+  );
+  const table = layout.find((place) => place.id === selected);
+  const changePlace = (changes: Partial<Place>) =>
+    setLayout((current) => current.map((p) => p.id === selected ? { ...p, ...changes } : p));
+
+  return (
+    <section id="boka" aria-labelledby="booking-title" className={styles.page}>
+      <span className="overline">Night Vibe</span>
+      <h2 id="booking-title">Boka <em>bord.</em></h2>
+      <p>Testläge. Ritning och provbokningar sparas bara i den här webbläsaren.</p>
+      <button type="button" onClick={() => { setEdit(!edit); setSelected(''); setMessage(''); }}>
+        {edit ? 'Till provbokningen' : 'Redigera testritning'}
+      </button>
+      {!edit && <div className={styles.controls}>
+        <label>Datum<input type="date" min={today} value={date} onChange={(e) => setDate(e.target.value)} /></label>
+        <label>Tid<select value={time} onChange={(e) => setTime(e.target.value)}>{times.map((slot) => <option key={slot}>{slot}</option>)}</select></label>
+        <label>Antal gäster<input type="number" min={1} max={30} value={guests} onChange={(e) => setGuests(e.target.valueAsNumber || 1)} /></label>
+      </div>}
+      <div className={styles.floor} aria-label="Bordsritning">
+        {layout.map((place) => {
+          const position = { left: `${place.x}%`, top: `${place.y}%` };
+          const furniture = place.seats ? styles.table : place.label.toLowerCase() === 'bar' ? styles.bar : styles.fixture;
+          if (!edit && !place.seats) return <span key={place.id} className={furniture} style={position}>{place.label}</span>;
+          return <button key={place.id} type="button" className={furniture} style={position} aria-pressed={selected === place.id}
+            disabled={!edit && !available(place)} onClick={() => setSelected(place.id)}>
+            {place.label}{place.seats > 0 && <small>{place.seats} platser</small>}
+          </button>;
+        })}
+      </div>
+      {edit ? <div className={styles.controls}>
+        {['Bord', 'Bar', 'Ingång', 'Trappa', 'Stege', 'Övrigt'].map((label) => <button key={label} type="button" onClick={() => {
+          const id = crypto.randomUUID();
+          setLayout([...layout, { id, label, seats: label === 'Bord' ? 4 : 0, x: 50, y: 50 }]);
+          setSelected(id);
+        }}>Lägg till {label.toLowerCase()}</button>)}
+        {table && <>
+          <label>Namn<input value={table.label} maxLength={24} onChange={(e) => changePlace({ label: e.target.value })} /></label>
+          <label>Platser<input type="number" min={0} max={30} value={table.seats} onChange={(e) => changePlace({ seats: Math.min(30, Math.max(0, e.target.valueAsNumber || 0)) })} /></label>
+          <label>Vänster–höger<input type="range" min={13} max={87} value={table.x} onChange={(e) => changePlace({ x: e.target.valueAsNumber })} /></label>
+          <label>Upp–ner<input type="range" min={12} max={88} value={table.y} onChange={(e) => changePlace({ y: e.target.valueAsNumber })} /></label>
+          <button type="button" onClick={() => { setLayout(layout.filter((p) => p.id !== selected)); setSelected(''); }}>Ta bort markerat</button>
+        </>}
+        <button type="button" onClick={() => {
+          localStorage.setItem(layoutKey, JSON.stringify(layout));
+          setMessage('Testritningen sparades.');
+        }}>Spara testritning</button>
+      </div> : <form onSubmit={(e) => {
+        e.preventDefault();
+        if (!date || date < today || !table || !available(table) || (preorder && !items.length)) return;
+        const next = [...bookings, { table: table.id, date, time, guests, items: preorder ? items : [] }];
+        localStorage.setItem(bookingKey, JSON.stringify(next));
+        setBookings(next);
+        setSelected('');
+        setItems([]);
+        setMessage(`Provbokning sparad för ${table.label} den ${date} kl. ${time}.`);
+      }}>
+        <label><input type="checkbox" checked={preorder} onChange={(e) => setPreorder(e.target.checked)} /> Förbeställ mat</label>
+        {preorder && <div className={styles.controls}>
+          <label>Lägg till rätt<select value="" onChange={(e) => { if (e.target.value) setItems([...items, e.target.value]); }}>
+            <option value="">Välj rätt</option>
+            {menuItems.filter((item) => item.price > 0 && item.category !== spiritsCategory).map((item) => <option key={item.id} value={item.id}>{item.name} · {item.price} kr</option>)}
+          </select></label>
+          {items.map((id, index) => <button type="button" key={index} onClick={() => setItems(items.filter((_, i) => i !== index))}>Ta bort {menuItems.find((item) => item.id === id)?.name}</button>)}
+        </div>}
+        <button type="submit" disabled={!date || date < today || !table || !available(table) || (preorder && !items.length)}>Spara provbokning</button>
+      </form>}
+      <p role="status">{message}</p>
+    </section>
+  );
+}
