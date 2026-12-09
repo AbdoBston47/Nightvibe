@@ -63,9 +63,16 @@ export default function BookingPage({ onPreorder }: { onPreorder: (summary: stri
       </div>}
       <div ref={floor} className={styles.floor} aria-label="Bordsritning">
         {layout.map((place) => {
-          const position = { left: `${place.x}%`, top: `${place.y}%`, rotate: `${place.angle ?? 0}deg` };
+          const position = {
+            left: `clamp(var(--furniture-inset), ${place.x}%, calc(100% - var(--furniture-inset)))`,
+            top: `clamp(var(--furniture-inset), ${place.y}%, calc(100% - var(--furniture-inset)))`,
+            rotate: `${place.angle ?? 0}deg`,
+          };
+          const label = <span className={styles.furnitureLabel} style={{ rotate: `${-(place.angle ?? 0)}deg` }}>
+            {place.label}{place.seats > 0 && <small>{place.seats} platser</small>}
+          </span>;
           const furniture = place.seats ? styles.table : place.label.toLowerCase() === 'bar' ? styles.bar : styles.fixture;
-          if (!edit && !place.seats) return <span key={place.id} className={furniture} style={position}>{place.label}</span>;
+          if (!edit && !place.seats) return <span key={place.id} className={furniture} style={position}>{label}</span>;
           return <button key={place.id} type="button" className={furniture} style={position} aria-pressed={selected === place.id}
             disabled={!edit && !available(place)} onClick={() => setSelected(place.id)}
             data-editable={edit || undefined}
@@ -74,18 +81,19 @@ export default function BookingPage({ onPreorder }: { onPreorder: (summary: stri
               if (!edit || !rect || drag.current || event.button !== 0) return;
               event.currentTarget.setPointerCapture(event.pointerId);
               setSelected(place.id);
-              drag.current = { pointer: event.pointerId, dx: event.clientX - rect.left - rect.width * place.x / 100, dy: event.clientY - rect.top - rect.height * place.y / 100 };
+              const furnitureRect = event.currentTarget.getBoundingClientRect();
+              drag.current = { pointer: event.pointerId, dx: event.clientX - furnitureRect.left - furnitureRect.width / 2, dy: event.clientY - furnitureRect.top - furnitureRect.height / 2 };
             }}
             onPointerMove={(event) => {
               const rect = floor.current?.getBoundingClientRect();
               const point = drag.current;
               if (!rect || point?.pointer !== event.pointerId) return;
-              const x = Math.max(13, Math.min(87, (event.clientX - rect.left - point.dx) / rect.width * 100));
-              const y = Math.max(12, Math.min(88, (event.clientY - rect.top - point.dy) / rect.height * 100));
+              const x = Math.max(0, Math.min(100, (event.clientX - rect.left - point.dx) / rect.width * 100));
+              const y = Math.max(0, Math.min(100, (event.clientY - rect.top - point.dy) / rect.height * 100));
               setLayout((current) => current.map((p) => p.id === place.id ? { ...p, x, y } : p));
             }}
             onLostPointerCapture={(event) => { if (drag.current?.pointer === event.pointerId) drag.current = null; }}>
-            {place.label}{place.seats > 0 && <small>{place.seats} platser</small>}
+            {label}
           </button>;
         })}
       </div>

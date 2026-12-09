@@ -21,7 +21,20 @@
 .choiceForm :global(.order-options) strong { margin-top: 0; }
 .floor [data-editable] { touch-action: none; cursor: grab; user-select: none; }
 .floor [data-editable]:active { cursor: grabbing; }
-.floor .table { min-width: 20%; padding: 1rem .25rem; border-radius: .75rem; background: #342319; box-shadow: 0 -12px 0 -5px #a17b4e, 0 12px 0 -5px #a17b4e; }
+.floor { --furniture-inset: 72px; overflow: clip; }
+.floor .table, .floor .bar, .floor .fixture {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  height: 58px;
+  max-width: none;
+  padding: 4px;
+  text-align: center;
+}
+.floor .table { width: clamp(68px, 12vw, 104px); border-radius: .65rem; background: linear-gradient(155deg, #39281d, #241913); box-shadow: 0 -8px 0 -4px #a17b4e, 0 8px 0 -4px #a17b4e; }
 .floor .table[aria-pressed=true] { background: var(--gold); }
-.floor .bar { width: 25%; padding: .8rem .2rem; text-align: center; border: 1px solid #a17b4e; border-radius: 0 0 2rem 2rem; background: linear-gradient(#513623, #251910); box-shadow: 0 8px 0 -4px #a17b4e; }
-.floor .fixture { color: #dfc5a5; text-align: center; border-bottom: 1px solid #a17b4e; padding: .3rem; }
+.floor .bar { width: clamp(80px, 15vw, 124px); height: 46px; border: 1px solid #a17b4e; border-radius: .3rem .3rem 1.3rem 1.3rem; background: linear-gradient(#513623, #251910); box-shadow: 0 6px 0 -3px #a17b4e; }
+.floor .fixture { width: 78px; height: 42px; color: #dfc5a5; border-bottom: 1px solid #a17b4e; }
+.furnitureLabel { display: block; max-width: 100%; font-size: .8rem; line-height: 1.15; overflow: hidden; max-height: 2.8em; }
+.furnitureLabel small { font-size: .7rem; }
+@media (max-width: 480px) { .floor { --furniture-inset: 56px; } }
