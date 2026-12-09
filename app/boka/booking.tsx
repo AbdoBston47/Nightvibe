@@ -1,10 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { menuItems, spiritsCategory } from '../menu-data';
+import { useEffect, useRef, useState } from 'react';
 import styles from './booking.module.css';
 
-type Place = { id: string; label: string; seats: number; x: number; y: number };
+type Place = { id: string; label: string; seats: number; x: number; y: number; angle?: number };
 type Booking = { table: string; date: string; time: string; guests: number; items: string[] };
 const layoutKey = 'night-vibe-booking-demo-layout';
 const bookingKey = 'night-vibe-booking-demo-reservations';
@@ -16,7 +15,10 @@ const sample: Place[] = [
 ];
 const times = Array.from({ length: 12 }, (_, i) => `${11 + i}:00`);
 
-export default function BookingPage() {
+export default function BookingPage({ onPreorder }: { onPreorder: (summary: string) => void }) {
+  const floor = useRef<HTMLDivElement>(null);
+  const choiceDialog = useRef<HTMLDialogElement>(null);
+  const drag = useRef<{ pointer: number; dx: number; dy: number } | null>(null);
   const [layout, setLayout] = useState(sample);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [edit, setEdit] = useState(false);
@@ -24,8 +26,6 @@ export default function BookingPage() {
   const [date, setDate] = useState('');
   const [time, setTime] = useState('18:00');
   const [guests, setGuests] = useState(2);
-  const [preorder, setPreorder] = useState(false);
-  const [items, setItems] = useState<string[]>([]);
   const [message, setMessage] = useState('');
   const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Stockholm' }).format(new Date());
   useEffect(() => {
@@ -40,6 +40,11 @@ export default function BookingPage() {
       Math.abs(parseInt(booking.time) - parseInt(time)) < 2,
   );
   const table = layout.find((place) => place.id === selected);
+  useEffect(() => {
+    const dialog = choiceDialog.current;
+    if (!edit && selected && dialog && !dialog.open) dialog.showModal();
+  }, [edit, selected]);
+  const ready = Boolean(date && date >= today && table && available(table));
   const changePlace = (changes: Partial<Place>) =>
     setLayout((current) => current.map((p) => p.id === selected ? { ...p, ...changes } : p));
 
@@ -56,13 +61,30 @@ export default function BookingPage() {
         <label>Tid<select value={time} onChange={(e) => setTime(e.target.value)}>{times.map((slot) => <option key={slot}>{slot}</option>)}</select></label>
         <label>Antal gäster<input type="number" min={1} max={30} value={guests} onChange={(e) => setGuests(e.target.valueAsNumber || 1)} /></label>
       </div>}
-      <div className={styles.floor} aria-label="Bordsritning">
+      <div ref={floor} className={styles.floor} aria-label="Bordsritning">
         {layout.map((place) => {
-          const position = { left: `${place.x}%`, top: `${place.y}%` };
+          const position = { left: `${place.x}%`, top: `${place.y}%`, rotate: `${place.angle ?? 0}deg` };
           const furniture = place.seats ? styles.table : place.label.toLowerCase() === 'bar' ? styles.bar : styles.fixture;
           if (!edit && !place.seats) return <span key={place.id} className={furniture} style={position}>{place.label}</span>;
           return <button key={place.id} type="button" className={furniture} style={position} aria-pressed={selected === place.id}
-            disabled={!edit && !available(place)} onClick={() => setSelected(place.id)}>
+            disabled={!edit && !available(place)} onClick={() => setSelected(place.id)}
+            data-editable={edit || undefined}
+            onPointerDown={(event) => {
+              const rect = floor.current?.getBoundingClientRect();
+              if (!edit || !rect || drag.current || event.button !== 0) return;
+              event.currentTarget.setPointerCapture(event.pointerId);
+              setSelected(place.id);
+              drag.current = { pointer: event.pointerId, dx: event.clientX - rect.left - rect.width * place.x / 100, dy: event.clientY - rect.top - rect.height * place.y / 100 };
+            }}
+            onPointerMove={(event) => {
+              const rect = floor.current?.getBoundingClientRect();
+              const point = drag.current;
+              if (!rect || point?.pointer !== event.pointerId) return;
+              const x = Math.max(13, Math.min(87, (event.clientX - rect.left - point.dx) / rect.width * 100));
+              const y = Math.max(12, Math.min(88, (event.clientY - rect.top - point.dy) / rect.height * 100));
+              setLayout((current) => current.map((p) => p.id === place.id ? { ...p, x, y } : p));
+            }}
+            onLostPointerCapture={(event) => { if (drag.current?.pointer === event.pointerId) drag.current = null; }}>
             {place.label}{place.seats > 0 && <small>{place.seats} platser</small>}
           </button>;
         })}
@@ -76,34 +98,44 @@ export default function BookingPage() {
         {table && <>
           <label>Namn<input value={table.label} maxLength={24} onChange={(e) => changePlace({ label: e.target.value })} /></label>
           <label>Platser<input type="number" min={0} max={30} value={table.seats} onChange={(e) => changePlace({ seats: Math.min(30, Math.max(0, e.target.valueAsNumber || 0)) })} /></label>
-          <label>Vänster–höger<input type="range" min={13} max={87} value={table.x} onChange={(e) => changePlace({ x: e.target.valueAsNumber })} /></label>
-          <label>Upp–ner<input type="range" min={12} max={88} value={table.y} onChange={(e) => changePlace({ y: e.target.valueAsNumber })} /></label>
+          <button type="button" onClick={() => changePlace({ angle: ((table.angle ?? 0) + 345) % 360 })}>Vrid vänster</button>
+          <button type="button" onClick={() => changePlace({ angle: ((table.angle ?? 0) + 15) % 360 })}>Vrid höger</button>
           <button type="button" onClick={() => { setLayout(layout.filter((p) => p.id !== selected)); setSelected(''); }}>Ta bort markerat</button>
         </>}
         <button type="button" onClick={() => {
           localStorage.setItem(layoutKey, JSON.stringify(layout));
           setMessage('Testritningen sparades.');
         }}>Spara testritning</button>
-      </div> : <form onSubmit={(e) => {
+      </div> : <dialog ref={choiceDialog} className={styles.choice} aria-labelledby="booking-choice-title"
+        onClose={() => setSelected('')}>
+      <button type="button" className="order-close" onClick={() => choiceDialog.current?.close()}>Stäng ×</button>
+      <span className="overline">Night Vibe · Testläge</span>
+      <h2 id="booking-choice-title">Hur vill du <em>boka?</em></h2>
+      <p>{table?.label} · {time} · {guests} gäster</p>
+      <form className={styles.choiceForm} onSubmit={(e) => {
         e.preventDefault();
-        if (!date || date < today || !table || !available(table) || (preorder && !items.length)) return;
-        const next = [...bookings, { table: table.id, date, time, guests, items: preorder ? items : [] }];
+        if (!date || date < today || !table || !available(table)) return;
+        const next = [...bookings, { table: table.id, date, time, guests, items: [] }];
         localStorage.setItem(bookingKey, JSON.stringify(next));
         setBookings(next);
-        setSelected('');
-        setItems([]);
+        choiceDialog.current?.close();
         setMessage(`Provbokning sparad för ${table.label} den ${date} kl. ${time}.`);
       }}>
-        <label><input type="checkbox" checked={preorder} onChange={(e) => setPreorder(e.target.checked)} /> Förbeställ mat</label>
-        {preorder && <div className={styles.controls}>
-          <label>Lägg till rätt<select value="" onChange={(e) => { if (e.target.value) setItems([...items, e.target.value]); }}>
-            <option value="">Välj rätt</option>
-            {menuItems.filter((item) => item.price > 0 && item.category !== spiritsCategory).map((item) => <option key={item.id} value={item.id}>{item.name} · {item.price} kr</option>)}
-          </select></label>
-          {items.map((id, index) => <button type="button" key={index} onClick={() => setItems(items.filter((_, i) => i !== index))}>Ta bort {menuItems.find((item) => item.id === id)?.name}</button>)}
-        </div>}
-        <button type="submit" disabled={!date || date < today || !table || !available(table) || (preorder && !items.length)}>Spara provbokning</button>
-      </form>}
+        <label>Datum <input type="date" required min={today} value={date} onChange={(e) => setDate(e.target.value)} /></label>
+        {date && !ready && <p role="status">Bordet är inte ledigt för den valda tiden. Stäng och välj ett annat bord eller en annan tid.</p>}
+        <div className="order-options">
+          <button type="submit" disabled={!ready}>
+            <strong>Reservera bord</strong><span>Spara en provbokning utan mat.</span>
+          </button>
+          <button type="button" disabled={!ready} onClick={() => {
+            if (!table || !ready) return;
+            choiceDialog.current?.close();
+            onPreorder(`${table.label} · ${date} kl. ${time} · ${guests} gäster`);
+          }}>
+            <strong>Förbeställ mat</strong><span>Öppna Beställa online för På plats.</span>
+          </button>
+        </div>
+      </form></dialog>}
       <p role="status">{message}</p>
     </section>
   );

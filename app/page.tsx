@@ -54,6 +54,7 @@ export default function Home() {
   const [lessCheese, setLessCheese] = useState(false);
   const [cart, setCart] = useState<Record<string, CartEntry>>({});
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [bookingSummary, setBookingSummary] = useState('');
   const [menuLanguage, setMenuLanguage] = useState<MenuLanguage>('sv');
   const t = menuText[menuLanguage];
 
@@ -131,6 +132,7 @@ export default function Home() {
   const cartItems = menuItems.filter((item) => cart[item.id]);
   const cartTotal = cartItems.reduce((sum, item) => sum + cart[item.id].unitPrice * cart[item.id].quantity, 0);
   const startOrder = (type: 'På plats' | 'Takeaway') => {
+    setBookingSummary('');
     if (type === 'Takeaway' && activeCategory === spiritsCategory) {
       setActiveCategory(menuCategories[0]);
     }
@@ -401,7 +403,7 @@ export default function Home() {
               <img src="/night-vibe-logo.png" alt="Night Vibe" />
             </button>
             <button className="order-type-switch" type="button" onClick={() => { setShopOpen(false); setOrderOpen(true); }}>
-              <small>{orderType}</small><span>{orderType === 'Takeaway' ? '08–888 399' : 'Bogårdsvägen 29'}</span>
+              <small>{bookingSummary ? 'Förbeställning · Testläge' : orderType}</small><span>{bookingSummary || (orderType === 'Takeaway' ? '08–888 399' : 'Bogårdsvägen 29')}</span>
             </button>
             <div className="shop-actions">
               <div className="language-switch shop-language" aria-label={t.language}>
@@ -566,7 +568,10 @@ export default function Home() {
         </div>
       )}
 
-      <Booking />
+      <Booking onPreorder={(summary) => {
+        startOrder('På plats');
+        setBookingSummary(summary);
+      }} />
       <footer>
         <img src="/night-vibe-logo.png" alt="Night Vibe" />
         <div>
