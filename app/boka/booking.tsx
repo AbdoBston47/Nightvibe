@@ -94,8 +94,10 @@ export default function BookingPage({ onPreorder }: { onPreorder: (summary: stri
             rotate: `${place.angle ?? 0}deg`,
           };
           const angle = (((place.angle ?? 0) % 360) + 360) % 360;
+          const labelAngle = angle > 45 && angle < 135 ? 90
+            : angle > 225 && angle < 315 ? -90 : 0;
           const label = <span className={styles.furnitureLabel}
-            style={{ rotate: angle > 90 && angle <= 270 ? '180deg' : undefined }}>
+            style={{ rotate: `${labelAngle - angle}deg` }}>
             {place.label}{place.seats > 0 && <small>{place.seats} platser</small>}
           </span>;
           const furniture = place.seats ? styles.table
