@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Booking from './boka/booking';
 import { MenuContact } from './menu-contact';
 import {
   ArrowDown,
@@ -55,6 +54,20 @@ export default function Home() {
   const [cart, setCart] = useState<Record<string, CartEntry>>({});
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [bookingSummary, setBookingSummary] = useState('');
+  useEffect(() => {
+    if (window.location.hash === '#boka') {
+      window.location.replace('/boka');
+      return;
+    }
+    if (new URLSearchParams(window.location.search).get('order') !== 'in-house') return;
+    const summary = sessionStorage.getItem('night-vibe-preorder');
+    sessionStorage.removeItem('night-vibe-preorder');
+    window.history.replaceState(window.history.state, '', '/');
+    if (!summary) return;
+    setBookingSummary(summary);
+    setOrderType('På plats');
+    setShopOpen(true);
+  }, []);
   const [menuLanguage, setMenuLanguage] = useState<MenuLanguage>('sv');
   const t = menuText[menuLanguage];
 
@@ -198,7 +211,7 @@ export default function Home() {
           <a href="/menu" onClick={closeMenu}>
             Meny
           </a>
-          <a href="#boka" onClick={closeMenu}>Boka bord</a>
+          <a href="/boka" onClick={closeMenu}>Boka bord</a>
           <a href="#visit" onClick={closeMenu}>
             Kontakt
           </a>
@@ -568,10 +581,6 @@ export default function Home() {
         </div>
       )}
 
-      <Booking onPreorder={(summary) => {
-        startOrder('På plats');
-        setBookingSummary(summary);
-      }} />
       <footer>
         <img src="/night-vibe-logo.png" alt="Night Vibe" />
         <div>

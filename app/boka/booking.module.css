@@ -38,3 +38,24 @@
 .furnitureLabel { display: block; max-width: 100%; font-size: .8rem; line-height: 1.15; overflow: hidden; max-height: 2.8em; }
 .furnitureLabel small { font-size: .7rem; }
 @media (max-width: 480px) { .floor { --furniture-inset: 56px; } }
+
+.page { padding-top: clamp(3rem, 7vw, 6rem); color-scheme: dark; }
+.page > p { color: #b6aa9c; }
+.page > button { border-radius: 0; background: transparent; padding: .8rem 1rem; }
+.page > .controls {
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid #b98a4d48;
+  background: #100d0b;
+}
+.controls label { flex: 1 1 135px; min-width: 0; gap: .6rem; }
+.controls input, .controls select { width: 100%; min-height: 46px; border-radius: 0; background: #0b0907; }
+.floor {
+  background: radial-gradient(ellipse at center, #34241955, transparent 75%),
+    repeating-linear-gradient(90deg, #17120f 0 34px, #2b2118 35px 36px);
+  outline: 1px solid #b98a4d30;
+  outline-offset: -10px;
+}
+.floor .table { border-radius: .35rem; background: linear-gradient(155deg, #34251b, #1a120c); }
+.floor .bar { background: linear-gradient(145deg, #5c3c24, #21150e); }
+.floor button:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
