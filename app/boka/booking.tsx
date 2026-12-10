@@ -19,6 +19,16 @@ const times = Array.from({ length: 12 }, (_, i) => `${11 + i}:00`);
 
 export default function BookingPage({ onPreorder }: { onPreorder: (summary: string) => void }) {
   const floor = useRef<HTMLDivElement>(null);
+  const [floorSize, setFloorSize] = useState({ width: 0, height: 0 });
+  useEffect(() => {
+    const element = floor.current;
+    if (!element) return;
+    const measure = () => setFloorSize({ width: element.clientWidth, height: element.clientHeight });
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
   const choiceDialog = useRef<HTMLDialogElement>(null);
   const drag = useRef<{ pointer: number; dx: number; dy: number } | null>(null);
   const [layout, setLayout] = useState(sample);
@@ -73,9 +83,12 @@ export default function BookingPage({ onPreorder }: { onPreorder: (summary: stri
           const radians = (place.angle ?? 0) * Math.PI / 180;
           const cos = Math.abs(Math.cos(radians)) / 2;
           const sin = Math.abs(Math.sin(radians)) / 2;
-          const position: CSSProperties & { '--door-length'?: string; '--door-limit'?: string } = {
-            '--door-length': isDoor ? (place.doorLength === 0 ? '2000px' : `${place.doorLength ?? 116}px`) : undefined,
-            '--door-limit': isDoor ? `min(calc((100cqw - ${sin * 40}px) / ${Math.max(cos * 2, .00001)}), calc((100cqh - ${cos * 40}px) / ${Math.max(sin * 2, .00001)}))` : undefined,
+          const doorLimit = floorSize.width && floorSize.height ? Math.max(0, Math.min(
+            (floorSize.width - sin * 40) / Math.max(cos * 2, .00001),
+            (floorSize.height - cos * 40) / Math.max(sin * 2, .00001),
+          )) : 116;
+          const position: CSSProperties & { '--door-length'?: string } = {
+            '--door-length': isDoor ? `${Math.min(place.doorLength || doorLimit, doorLimit, place.doorLength == null ? 116 : Infinity)}px` : undefined,
             left: `clamp(calc(${cos} * var(--object-width) + ${sin} * var(--object-height) + ${edge}px), ${place.x}%, calc(100% - ${cos} * var(--object-width) - ${sin} * var(--object-height) - ${edge}px))`,
             top: `clamp(calc(${sin} * var(--object-width) + ${cos} * var(--object-height) + ${edge}px), ${place.y}%, calc(100% - ${sin} * var(--object-width) - ${cos} * var(--object-height) - ${edge}px))`,
             rotate: `${place.angle ?? 0}deg`,

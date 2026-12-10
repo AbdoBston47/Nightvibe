@@ -21,7 +21,7 @@
 .choiceForm :global(.order-options) strong { margin-top: 0; }
 .floor [data-editable] { touch-action: none; cursor: grab; user-select: none; }
 .floor [data-editable]:active { cursor: grabbing; }
-.floor { overflow: clip; container-type: size; }
+.floor { overflow: clip; }
 .floor .table, .floor .bar, .floor .fixture {
   box-sizing: border-box;
   display: grid;
@@ -53,7 +53,7 @@
 .floor .fixture { --object-width: 78px; --object-height: 42px; }
 .floor .slidingDoor { --object-width: 84px; --object-height: 38px; box-sizing: border-box; }
 .floor .thinDoor {
-  --object-width: min(var(--door-length, 116px), var(--door-limit, 100cqw));
+  --object-width: var(--door-length, 116px);
   --object-height: 20px;
   width: var(--object-width);
   height: var(--object-height);
