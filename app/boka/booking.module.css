@@ -64,7 +64,7 @@
   position: relative;
   background:
     linear-gradient(to bottom, #0b090730, #0b090770 55%, #0b0907) center top / 100% var(--backdrop-height) no-repeat,
-    url('/hero-background.png') center top / auto var(--backdrop-height) no-repeat,
+    url('/sport-bar.png') 72% top / auto var(--backdrop-height) no-repeat,
     #0b0907;
   --backdrop-height: max(42rem, 56vw);
 }
