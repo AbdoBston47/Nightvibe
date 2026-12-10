@@ -73,8 +73,6 @@
 .floor {
   background: radial-gradient(ellipse at center, #34241955, transparent 75%),
     repeating-linear-gradient(90deg, #17120f 0 34px, #2b2118 35px 36px);
-  outline: 1px solid #b98a4d30;
-  outline-offset: -10px;
 }
 .floor .table { border-radius: .35rem; background: linear-gradient(155deg, #34251b, #1a120c); }
 .floor .bar { background: linear-gradient(145deg, #5c3c24, #21150e); }
