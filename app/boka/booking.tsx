@@ -80,8 +80,7 @@ export default function BookingPage({ onPreorder }: { onPreorder: (summary: stri
           </span>;
           const kind = place.kind ?? place.label;
           const furniture = place.seats ? styles.table
-            : kind === 'TV' ? styles.tv
-            : kind === 'Skjutdörr' ? styles.slidingDoor
+            : wallFixture ? styles.slidingDoor
             : kind.toLowerCase() === 'bar' ? styles.bar : styles.fixture;
           if (!edit && !place.seats) return <span key={place.id} className={furniture} style={position}>{label}</span>;
           return <button key={place.id} type="button" className={furniture} style={position} aria-pressed={selected === place.id}

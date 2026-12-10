@@ -35,7 +35,7 @@
 .floor .table[aria-pressed=true] { background: var(--gold); }
 .floor .bar { width: clamp(80px, 15vw, 124px); height: 46px; border: 1px solid #a17b4e; border-radius: .3rem .3rem 1.3rem 1.3rem; background: linear-gradient(#513623, #251910); box-shadow: 0 6px 0 -3px #a17b4e; }
 .floor .fixture { width: 78px; height: 42px; color: #dfc5a5; border-bottom: 1px solid #a17b4e; }
-.floor .tv, .floor .slidingDoor {
+.floor .slidingDoor {
   display: grid;
   place-items: center;
   width: 84px;
@@ -45,14 +45,13 @@
   text-align: center;
   color: #efc88d;
 }
-.floor .tv { border: 2px solid #a17b4e; border-radius: .25rem; background: #141d1b; }
 .floor .slidingDoor { border-block: 2px solid #a17b4e; background: linear-gradient(90deg, #33251b 49%, #a17b4e 50%, #201711 51%); }
 .furnitureLabel { display: block; max-width: 100%; font-size: .8rem; line-height: 1.15; overflow: hidden; max-height: 2.8em; }
 .furnitureLabel small { font-size: .7rem; }
 .floor .table { --object-width: clamp(68px, 12vw, 104px); --object-height: 58px; }
 .floor .bar { --object-width: clamp(80px, 15vw, 124px); --object-height: 46px; }
 .floor .fixture { --object-width: 78px; --object-height: 42px; }
-.floor .tv, .floor .slidingDoor { --object-width: 84px; --object-height: 38px; box-sizing: border-box; }
+.floor .slidingDoor { --object-width: 84px; --object-height: 38px; box-sizing: border-box; }
 
 .page { padding-top: clamp(3rem, 7vw, 6rem); color-scheme: dark; }
 .page > p { color: #b6aa9c; }
