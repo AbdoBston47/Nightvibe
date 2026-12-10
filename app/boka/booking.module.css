@@ -52,6 +52,17 @@
 .floor .bar { --object-width: clamp(80px, 15vw, 124px); --object-height: 46px; }
 .floor .fixture { --object-width: 78px; --object-height: 42px; }
 .floor .slidingDoor { --object-width: 84px; --object-height: 38px; box-sizing: border-box; }
+.floor .thinDoor {
+  --object-width: min(var(--door-length, 116px), 65vw);
+  --object-height: 20px;
+  width: var(--object-width);
+  height: var(--object-height);
+  padding: 0 4px;
+  border-radius: 2px;
+  border: 1px solid #a17b4e;
+  box-shadow: inset 0 3px #a17b4e55, inset 0 -3px #a17b4e55;
+}
+.thinDoor .furnitureLabel { font-size: .7rem; white-space: nowrap; text-overflow: ellipsis; }
 
 .page { padding-top: clamp(3rem, 7vw, 6rem); color-scheme: dark; }
 .page > p { color: #b6aa9c; }

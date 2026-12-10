@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { CalendarDays, Clock3, UsersRound, PencilRuler } from 'lucide-react';
 import styles from './booking.module.css';
 
-type Place = { id: string; label: string; seats: number; x: number; y: number; angle?: number; kind?: string };
+type Place = { id: string; label: string; seats: number; x: number; y: number; angle?: number; kind?: string; doorLength?: number };
 type Booking = { table: string; date: string; time: string; guests: number; items: string[] };
 const layoutKey = 'night-vibe-booking-demo-layout';
 const bookingKey = 'night-vibe-booking-demo-reservations';
@@ -65,21 +66,24 @@ export default function BookingPage({ onPreorder }: { onPreorder: (summary: stri
       </div>}
       <div ref={floor} className={styles.floor} aria-label="Bordsritning">
         {layout.map((place) => {
-          const wallFixture = ['TV', 'Skjutdörr'].includes(place.kind ?? place.label);
+          const kind = place.kind ?? place.label;
+          const isDoor = kind === 'Skjutdörr';
+          const wallFixture = kind === 'TV' || isDoor;
           const edge = wallFixture ? 0 : 4;
           const radians = (place.angle ?? 0) * Math.PI / 180;
           const cos = Math.abs(Math.cos(radians)) / 2;
           const sin = Math.abs(Math.sin(radians)) / 2;
-          const position = {
+          const position: CSSProperties & { '--door-length'?: string } = {
+            '--door-length': isDoor ? `${place.doorLength ?? 116}px` : undefined,
             left: `clamp(calc(${cos} * var(--object-width) + ${sin} * var(--object-height) + ${edge}px), ${place.x}%, calc(100% - ${cos} * var(--object-width) - ${sin} * var(--object-height) - ${edge}px))`,
             top: `clamp(calc(${sin} * var(--object-width) + ${cos} * var(--object-height) + ${edge}px), ${place.y}%, calc(100% - ${sin} * var(--object-width) - ${cos} * var(--object-height) - ${edge}px))`,
             rotate: `${place.angle ?? 0}deg`,
           };
-          const label = <span className={styles.furnitureLabel} style={{ rotate: `${-(place.angle ?? 0)}deg` }}>
+          const label = <span className={styles.furnitureLabel}>
             {place.label}{place.seats > 0 && <small>{place.seats} platser</small>}
           </span>;
-          const kind = place.kind ?? place.label;
           const furniture = place.seats ? styles.table
+            : isDoor ? `${styles.slidingDoor} ${styles.thinDoor}`
             : wallFixture ? styles.slidingDoor
             : kind.toLowerCase() === 'bar' ? styles.bar : styles.fixture;
           if (!edit && !place.seats) return <span key={place.id} className={furniture} style={position}>{label}</span>;
@@ -115,7 +119,12 @@ export default function BookingPage({ onPreorder }: { onPreorder: (summary: stri
         }}>Lägg till {label === 'TV' ? label : label.toLowerCase()}</button>)}
         {table && <>
           <label>Namn<input value={table.label} maxLength={24} onChange={(e) => changePlace({ label: e.target.value })} /></label>
-          <label>Platser<input type="number" min={0} max={30} value={table.seats} onChange={(e) => changePlace({ seats: Math.min(30, Math.max(0, e.target.valueAsNumber || 0)) })} /></label>
+          {(table.kind ?? table.label) === 'Skjutdörr' ? (
+            <label>Dörrens längd · {table.doorLength ?? 116}
+              <input type="range" min={72} max={220} value={table.doorLength ?? 116}
+                onChange={(e) => changePlace({ doorLength: e.target.valueAsNumber })} />
+            </label>
+          ) : <label>Platser<input type="number" min={0} max={30} value={table.seats} onChange={(e) => changePlace({ seats: Math.min(30, Math.max(0, e.target.valueAsNumber || 0)) })} /></label>}
           <button type="button" onClick={() => changePlace({ angle: ((table.angle ?? 0) + 345) % 360 })}>Vrid vänster</button>
           <button type="button" onClick={() => changePlace({ angle: ((table.angle ?? 0) + 15) % 360 })}>Vrid höger</button>
           <button type="button" onClick={() => { setLayout(layout.filter((p) => p.id !== selected)); setSelected(''); }}>Ta bort markerat</button>
