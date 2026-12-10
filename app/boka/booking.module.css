@@ -53,6 +53,16 @@
 .floor .bar { --object-width: clamp(80px, 15vw, 124px); --object-height: 46px; }
 .floor .fixture { --object-width: 78px; --object-height: 42px; }
 .floor .slidingDoor { --object-width: 84px; --object-height: 38px; box-sizing: border-box; }
+.floor :is(.table, .bar, .fixture, .slidingDoor) {
+  --object-width: calc(var(--base-width) * var(--furniture-scale, 1));
+  --object-height: calc(var(--base-height) * var(--furniture-scale, 1));
+  width: var(--object-width);
+  height: var(--object-height);
+}
+.floor .table { --base-width: clamp(68px, 12vw, 104px); --base-height: 58px; }
+.floor .bar { --base-width: clamp(80px, 15vw, 124px); --base-height: 46px; }
+.floor .fixture { --base-width: 78px; --base-height: 42px; }
+.floor .slidingDoor { --base-width: 84px; --base-height: 38px; }
 .floor .thinDoor {
   --object-width: var(--door-length, 116px);
   --object-height: 20px;

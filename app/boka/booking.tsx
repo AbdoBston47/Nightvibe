@@ -5,7 +5,7 @@ import type { CSSProperties } from 'react';
 import { CalendarDays, Clock3, UsersRound, PencilRuler } from 'lucide-react';
 import styles from './booking.module.css';
 
-type Place = { id: string; label: string; seats: number; x: number; y: number; angle?: number; kind?: string; doorLength?: number };
+type Place = { id: string; label: string; seats: number; x: number; y: number; angle?: number; kind?: string; doorLength?: number; scale?: number };
 type Booking = { table: string; date: string; time: string; guests: number; items: string[] };
 const layoutKey = 'night-vibe-booking-demo-layout';
 const bookingKey = 'night-vibe-booking-demo-reservations';
@@ -87,7 +87,8 @@ export default function BookingPage({ onPreorder }: { onPreorder: (summary: stri
             (floorSize.width - sin * 40) / Math.max(cos * 2, .00001),
             (floorSize.height - cos * 40) / Math.max(sin * 2, .00001),
           )) : 116;
-          const position: CSSProperties & { '--door-length'?: string } = {
+          const position: CSSProperties & { '--door-length'?: string; '--furniture-scale': number } = {
+            '--furniture-scale': isDoor ? 1 : place.scale ?? 1,
             '--door-length': isDoor ? `${Math.min(place.doorLength || doorLimit, doorLimit, place.doorLength == null ? 116 : Infinity)}px` : undefined,
             left: `clamp(calc(${cos} * var(--object-width) + ${sin} * var(--object-height) + ${edge}px), ${place.x}%, calc(100% - ${cos} * var(--object-width) - ${sin} * var(--object-height) - ${edge}px))`,
             top: `clamp(calc(${sin} * var(--object-width) + ${cos} * var(--object-height) + ${edge}px), ${place.y}%, calc(100% - ${sin} * var(--object-width) - ${cos} * var(--object-height) - ${edge}px))`,
@@ -152,6 +153,15 @@ export default function BookingPage({ onPreorder }: { onPreorder: (summary: stri
             </label>
           ) : <label>Platser<input type="number" min={0} max={30} value={table.seats} onChange={(e) => changePlace({ seats: Math.min(30, Math.max(0, e.target.valueAsNumber || 0)) })} /></label>}
           <button type="button" onClick={() => changePlace({ angle: ((table.angle ?? 0) + 345) % 360 })}>Vrid vänster</button>
+          {(table.kind ?? table.label) !== 'Skjutdörr' && (
+            <label>Storlek
+              <select value={table.scale ?? 1} onChange={(e) => changePlace({ scale: Number(e.target.value) })}>
+                <option value={0.75}>Liten</option>
+                <option value={1}>Mellan</option>
+                <option value={1.25}>Stor</option>
+              </select>
+            </label>
+          )}
           <button type="button" onClick={() => changePlace({ angle: ((table.angle ?? 0) + 15) % 360 })}>Vrid höger</button>
           {(table.kind ?? table.label) === 'Skjutdörr' && (
             <div className={styles.controls} role="group" aria-label="Placera skjutdörr vid vägg">
