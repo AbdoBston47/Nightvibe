@@ -65,9 +65,12 @@ export default function BookingPage({ onPreorder }: { onPreorder: (summary: stri
       </div>}
       <div ref={floor} className={styles.floor} aria-label="Bordsritning">
         {layout.map((place) => {
+          const radians = (place.angle ?? 0) * Math.PI / 180;
+          const cos = Math.abs(Math.cos(radians)) / 2;
+          const sin = Math.abs(Math.sin(radians)) / 2;
           const position = {
-            left: `clamp(var(--furniture-inset), ${place.x}%, calc(100% - var(--furniture-inset)))`,
-            top: `clamp(var(--furniture-inset), ${place.y}%, calc(100% - var(--furniture-inset)))`,
+            left: `clamp(calc(${cos} * var(--object-width) + ${sin} * var(--object-height) + 4px), ${place.x}%, calc(100% - ${cos} * var(--object-width) - ${sin} * var(--object-height) - 4px))`,
+            top: `clamp(calc(${sin} * var(--object-width) + ${cos} * var(--object-height) + 4px), ${place.y}%, calc(100% - ${sin} * var(--object-width) - ${cos} * var(--object-height) - 4px))`,
             rotate: `${place.angle ?? 0}deg`,
           };
           const label = <span className={styles.furnitureLabel} style={{ rotate: `${-(place.angle ?? 0)}deg` }}>

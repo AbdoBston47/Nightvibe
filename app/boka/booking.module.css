@@ -21,7 +21,7 @@
 .choiceForm :global(.order-options) strong { margin-top: 0; }
 .floor [data-editable] { touch-action: none; cursor: grab; user-select: none; }
 .floor [data-editable]:active { cursor: grabbing; }
-.floor { --furniture-inset: 72px; overflow: clip; }
+.floor { overflow: clip; }
 .floor .table, .floor .bar, .floor .fixture {
   box-sizing: border-box;
   display: grid;
@@ -49,7 +49,10 @@
 .floor .slidingDoor { border-block: 2px solid #a17b4e; background: linear-gradient(90deg, #33251b 49%, #a17b4e 50%, #201711 51%); }
 .furnitureLabel { display: block; max-width: 100%; font-size: .8rem; line-height: 1.15; overflow: hidden; max-height: 2.8em; }
 .furnitureLabel small { font-size: .7rem; }
-@media (max-width: 480px) { .floor { --furniture-inset: 56px; } }
+.floor .table { --object-width: clamp(68px, 12vw, 104px); --object-height: 58px; }
+.floor .bar { --object-width: clamp(80px, 15vw, 124px); --object-height: 46px; }
+.floor .fixture { --object-width: 78px; --object-height: 42px; }
+.floor .tv, .floor .slidingDoor { --object-width: 84px; --object-height: 38px; box-sizing: border-box; }
 
 .page { padding-top: clamp(3rem, 7vw, 6rem); color-scheme: dark; }
 .page > p { color: #b6aa9c; }
