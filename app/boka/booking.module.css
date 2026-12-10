@@ -41,15 +41,20 @@
 
 .page { padding-top: clamp(3rem, 7vw, 6rem); color-scheme: dark; }
 .page > p { color: #b6aa9c; }
-.page > button { border-radius: 0; background: transparent; padding: .8rem 1rem; }
+.page > button { display: inline-flex; align-items: center; gap: .65rem; min-height: 44px; border-radius: .4rem; background: #17110deb; padding: .7rem 1rem; color: #efc88d; }
 .page > .controls {
   gap: 1rem;
   padding: clamp(1rem, 3vw, 2rem);
-  border: 1px solid #b98a4d48;
-  background: #100d0b;
+  border: 1px solid #b98a4d65;
+  border-radius: .75rem;
+  background: linear-gradient(135deg, #211710f5, #100d0bf5);
+  box-shadow: 0 16px 40px #0005;
 }
 .controls label { flex: 1 1 135px; min-width: 0; gap: .6rem; }
-.controls input, .controls select { width: 100%; min-height: 46px; border-radius: 0; background: #0b0907; }
+.controls label > span { display: flex; align-items: center; gap: .55rem; color: #efc88d; font-size: .875rem; }
+.controls input, .controls select { width: 100%; min-width: 0; min-height: 50px; border-radius: .4rem; background: #0b0907; padding-inline: .85rem; font-size: 1rem; }
+.page button:hover:not(:disabled), .controls input:hover, .controls select:hover { border-color: var(--gold); }
+.page :is(button, input, select):focus-visible { outline: 2px solid #efc88d; outline-offset: 3px; }
 .floor {
   background: radial-gradient(ellipse at center, #34241955, transparent 75%),
     repeating-linear-gradient(90deg, #17120f 0 34px, #2b2118 35px 36px);

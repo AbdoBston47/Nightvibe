@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { CalendarDays, Clock3, UsersRound, PencilRuler } from 'lucide-react';
 import styles from './booking.module.css';
 
 type Place = { id: string; label: string; seats: number; x: number; y: number; angle?: number };
@@ -54,12 +55,13 @@ export default function BookingPage({ onPreorder }: { onPreorder: (summary: stri
       <h2 id="booking-title">Boka <em>bord.</em></h2>
       <p>Testläge. Ritning och provbokningar sparas bara i den här webbläsaren.</p>
       <button type="button" onClick={() => { setEdit(!edit); setSelected(''); setMessage(''); }}>
+        <PencilRuler size={16} aria-hidden="true" />
         {edit ? 'Till provbokningen' : 'Redigera testritning'}
       </button>
       {!edit && <div className={styles.controls}>
-        <label>Datum<input type="date" min={today} value={date} onChange={(e) => setDate(e.target.value)} /></label>
-        <label>Tid<select value={time} onChange={(e) => setTime(e.target.value)}>{times.map((slot) => <option key={slot}>{slot}</option>)}</select></label>
-        <label>Antal gäster<input type="number" min={1} max={30} value={guests} onChange={(e) => setGuests(e.target.valueAsNumber || 1)} /></label>
+        <label><span><CalendarDays size={17} aria-hidden="true" /> Datum</span><input type="date" min={today} value={date} onChange={(e) => setDate(e.target.value)} /></label>
+        <label><span><Clock3 size={17} aria-hidden="true" /> Tid</span><select value={time} onChange={(e) => setTime(e.target.value)}>{times.map((slot) => <option key={slot}>{slot}</option>)}</select></label>
+        <label><span><UsersRound size={17} aria-hidden="true" /> Antal gäster</span><input type="number" min={1} max={30} value={guests} onChange={(e) => setGuests(e.target.valueAsNumber || 1)} /></label>
       </div>}
       <div ref={floor} className={styles.floor} aria-label="Bordsritning">
         {layout.map((place) => {
