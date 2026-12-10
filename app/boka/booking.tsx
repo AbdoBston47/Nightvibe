@@ -116,8 +116,14 @@ export default function BookingPage({ onPreorder }: { onPreorder: (summary: stri
               const rect = floor.current?.getBoundingClientRect();
               const point = drag.current;
               if (!rect || point?.pointer !== event.pointerId) return;
-              const x = event.clientX <= rect.left + 12 ? 0 : event.clientX >= rect.right - 12 ? 100 : Math.max(0, Math.min(100, (event.clientX - rect.left - point.dx) / rect.width * 100));
-              const y = event.clientY <= rect.top + 12 ? 0 : event.clientY >= rect.bottom - 12 ? 100 : Math.max(0, Math.min(100, (event.clientY - rect.top - point.dy) / rect.height * 100));
+              const bounds = event.currentTarget.getBoundingClientRect();
+              const snap = (center: number, halfSize: number, size: number) => {
+                if (center <= halfSize + 12) return 0;
+                if (center >= size - halfSize - 12) return 100;
+                return center / size * 100;
+              };
+              const x = snap(event.clientX - rect.left - point.dx, bounds.width / 2, rect.width);
+              const y = snap(event.clientY - rect.top - point.dy, bounds.height / 2, rect.height);
               setLayout((current) => current.map((p) => p.id === place.id ? { ...p, x, y } : p));
             }}
             onLostPointerCapture={(event) => { if (drag.current?.pointer === event.pointerId) drag.current = null; }}>
@@ -142,6 +148,14 @@ export default function BookingPage({ onPreorder }: { onPreorder: (summary: stri
           ) : <label>Platser<input type="number" min={0} max={30} value={table.seats} onChange={(e) => changePlace({ seats: Math.min(30, Math.max(0, e.target.valueAsNumber || 0)) })} /></label>}
           <button type="button" onClick={() => changePlace({ angle: ((table.angle ?? 0) + 345) % 360 })}>Vrid vänster</button>
           <button type="button" onClick={() => changePlace({ angle: ((table.angle ?? 0) + 15) % 360 })}>Vrid höger</button>
+          {(table.kind ?? table.label) === 'Skjutdörr' && (
+            <div className={styles.controls} role="group" aria-label="Placera skjutdörr vid vägg">
+              <button type="button" onClick={() => changePlace({ y: 0 })}>Övre kanten</button>
+              <button type="button" onClick={() => changePlace({ y: 100 })}>Nedre kanten</button>
+              <button type="button" onClick={() => changePlace({ x: 0 })}>Vänster kant</button>
+              <button type="button" onClick={() => changePlace({ x: 100 })}>Höger kant</button>
+            </div>
+          )}
           <button type="button" onClick={() => { setLayout(layout.filter((p) => p.id !== selected)); setSelected(''); }}>Ta bort markerat</button>
         </>}
         <button type="button" onClick={() => {
