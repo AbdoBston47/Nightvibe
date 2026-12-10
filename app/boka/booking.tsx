@@ -118,8 +118,9 @@ export default function BookingPage({ onPreorder }: { onPreorder: (summary: stri
               if (!rect || point?.pointer !== event.pointerId) return;
               const bounds = event.currentTarget.getBoundingClientRect();
               const snap = (center: number, halfSize: number, size: number) => {
-                if (center <= halfSize + 12) return 0;
-                if (center >= size - halfSize - 12) return 100;
+                const threshold = Math.min(12, Math.max(0, (size - halfSize * 2) / 4));
+                if (center <= halfSize + threshold) return 0;
+                if (center >= size - halfSize - threshold) return 100;
                 return center / size * 100;
               };
               const x = snap(event.clientX - rect.left - point.dx, bounds.width / 2, rect.width);
@@ -150,10 +151,10 @@ export default function BookingPage({ onPreorder }: { onPreorder: (summary: stri
           <button type="button" onClick={() => changePlace({ angle: ((table.angle ?? 0) + 15) % 360 })}>Vrid höger</button>
           {(table.kind ?? table.label) === 'Skjutdörr' && (
             <div className={styles.controls} role="group" aria-label="Placera skjutdörr vid vägg">
-              <button type="button" onClick={() => changePlace({ y: 0 })}>Övre kanten</button>
-              <button type="button" onClick={() => changePlace({ y: 100 })}>Nedre kanten</button>
-              <button type="button" onClick={() => changePlace({ x: 0 })}>Vänster kant</button>
-              <button type="button" onClick={() => changePlace({ x: 100 })}>Höger kant</button>
+              <button type="button" onClick={() => changePlace({ y: 0, angle: 0 })}>Övre kanten</button>
+              <button type="button" onClick={() => changePlace({ y: 100, angle: 0 })}>Nedre kanten</button>
+              <button type="button" onClick={() => changePlace({ x: 0, angle: 90 })}>Vänster kant</button>
+              <button type="button" onClick={() => changePlace({ x: 100, angle: 90 })}>Höger kant</button>
             </div>
           )}
           <button type="button" onClick={() => { setLayout(layout.filter((p) => p.id !== selected)); setSelected(''); }}>Ta bort markerat</button>
