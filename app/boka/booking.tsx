@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CalendarDays, Clock3, UsersRound, PencilRuler } from 'lucide-react';
 import styles from './booking.module.css';
 
-type Place = { id: string; label: string; seats: number; x: number; y: number; angle?: number };
+type Place = { id: string; label: string; seats: number; x: number; y: number; angle?: number; kind?: string };
 type Booking = { table: string; date: string; time: string; guests: number; items: string[] };
 const layoutKey = 'night-vibe-booking-demo-layout';
 const bookingKey = 'night-vibe-booking-demo-reservations';
@@ -73,7 +73,11 @@ export default function BookingPage({ onPreorder }: { onPreorder: (summary: stri
           const label = <span className={styles.furnitureLabel} style={{ rotate: `${-(place.angle ?? 0)}deg` }}>
             {place.label}{place.seats > 0 && <small>{place.seats} platser</small>}
           </span>;
-          const furniture = place.seats ? styles.table : place.label.toLowerCase() === 'bar' ? styles.bar : styles.fixture;
+          const kind = place.kind ?? place.label;
+          const furniture = place.seats ? styles.table
+            : kind === 'TV' ? styles.tv
+            : kind === 'Skjutdörr' ? styles.slidingDoor
+            : kind.toLowerCase() === 'bar' ? styles.bar : styles.fixture;
           if (!edit && !place.seats) return <span key={place.id} className={furniture} style={position}>{label}</span>;
           return <button key={place.id} type="button" className={furniture} style={position} aria-pressed={selected === place.id}
             disabled={!edit && !available(place)} onClick={() => setSelected(place.id)}
@@ -100,11 +104,11 @@ export default function BookingPage({ onPreorder }: { onPreorder: (summary: stri
         })}
       </div>
       {edit ? <div className={styles.controls}>
-        {['Bord', 'Bar', 'Ingång', 'Trappa', 'Stege', 'Övrigt'].map((label) => <button key={label} type="button" onClick={() => {
+        {['Bord', 'Bar', 'Ingång', 'Trappa', 'Stege', 'TV', 'Skjutdörr', 'Övrigt'].map((label) => <button key={label} type="button" onClick={() => {
           const id = crypto.randomUUID();
-          setLayout([...layout, { id, label, seats: label === 'Bord' ? 4 : 0, x: 50, y: 50 }]);
+          setLayout([...layout, { id, label, kind: label, seats: label === 'Bord' ? 4 : 0, x: 50, y: 50 }]);
           setSelected(id);
-        }}>Lägg till {label.toLowerCase()}</button>)}
+        }}>Lägg till {label === 'TV' ? label : label.toLowerCase()}</button>)}
         {table && <>
           <label>Namn<input value={table.label} maxLength={24} onChange={(e) => changePlace({ label: e.target.value })} /></label>
           <label>Platser<input type="number" min={0} max={30} value={table.seats} onChange={(e) => changePlace({ seats: Math.min(30, Math.max(0, e.target.valueAsNumber || 0)) })} /></label>
