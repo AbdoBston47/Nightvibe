@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { CalendarDays, Clock3, UsersRound, PencilRuler } from 'lucide-react';
+import { CalendarDays, Clock3, UsersRound } from 'lucide-react';
 import styles from './booking.module.css';
 
 type Place = { id: string; label: string; seats: number; x: number; y: number; angle?: number; kind?: string; doorLength?: number; scale?: number };
@@ -17,7 +17,7 @@ const sample: Place[] = [
 ];
 const times = Array.from({ length: 12 }, (_, i) => `${11 + i}:00`);
 
-export default function BookingPage({ onPreorder }: { onPreorder: (summary: string) => void }) {
+export default function BookingPage({ onPreorder, edit = false }: { onPreorder?: (summary: string) => void; edit?: boolean }) {
   const floor = useRef<HTMLDivElement>(null);
   const [floorSize, setFloorSize] = useState({ width: 0, height: 0 });
   useEffect(() => {
@@ -34,7 +34,6 @@ export default function BookingPage({ onPreorder }: { onPreorder: (summary: stri
   const [layout, setLayout] = useState(sample);
   const [layoutLoaded, setLayoutLoaded] = useState(false);
   const [bookings, setBookings] = useState<Booking[]>([]);
-  const [edit, setEdit] = useState(false);
   const [selected, setSelected] = useState('');
   const [date, setDate] = useState('');
   const [time, setTime] = useState('18:00');
@@ -50,13 +49,13 @@ export default function BookingPage({ onPreorder }: { onPreorder: (summary: stri
   }, []);
 
   useEffect(() => {
-    if (!layoutLoaded) return;
+    if (!edit || !layoutLoaded) return;
     try {
       localStorage.setItem(layoutKey, JSON.stringify(layout));
     } catch {
       setMessage('Ritningen kunde inte sparas i den här webbläsaren.');
     }
-  }, [layout, layoutLoaded]);
+  }, [edit, layout, layoutLoaded]);
 
   const available = (place: Place) => place.seats >= guests && !bookings.some(
     (booking) => booking.table === place.id && booking.date === date &&
@@ -78,10 +77,7 @@ export default function BookingPage({ onPreorder }: { onPreorder: (summary: stri
       <p>{edit ? 'Ändringar sparas automatiskt i den här webbläsaren.' : 'För en bekräftad bordsbokning, ring restaurangen på '}
         {!edit && <a href="tel:+468888399">08–888 399</a>}
       </p>
-      <button type="button" onClick={() => { setEdit(!edit); setSelected(''); setMessage(''); }}>
-        <PencilRuler size={16} aria-hidden="true" />
-        {edit ? 'Till bokningen' : 'Redigera ritning'}
-      </button>
+      {edit && <a href="/boka">Visa bokningssidan</a>}
       {!edit && <div className={styles.controls}>
         <label><span><CalendarDays size={17} aria-hidden="true" /> Datum</span><input type="date" min={today} value={date} onChange={(e) => setDate(e.target.value)} /></label>
         <label><span><Clock3 size={17} aria-hidden="true" /> Tid</span><select value={time} onChange={(e) => setTime(e.target.value)}>{times.map((slot) => <option key={slot}>{slot}</option>)}</select></label>
@@ -210,7 +206,7 @@ export default function BookingPage({ onPreorder }: { onPreorder: (summary: stri
           <button type="button" disabled={!ready} onClick={() => {
             if (!table || !ready) return;
             choiceDialog.current?.close();
-            onPreorder(`${table.label} · ${date} kl. ${time} · ${guests} gäster`);
+            onPreorder?.(`${table.label} · ${date} kl. ${time} · ${guests} gäster`);
           }}>
             <strong>Förbeställ mat</strong><span>Öppna Beställa online för På plats.</span>
           </button>
