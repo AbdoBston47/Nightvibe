@@ -59,7 +59,13 @@ export default function Home() {
       window.location.replace('/boka');
       return;
     }
-    if (new URLSearchParams(window.location.search).get('order') !== 'in-house') return;
+    const order = new URLSearchParams(window.location.search).get('order');
+    if (order === 'choose') {
+      setOrderOpen(true);
+      window.history.replaceState(window.history.state, '', '/');
+      return;
+    }
+    if (order !== 'in-house') return;
     const summary = sessionStorage.getItem('night-vibe-preorder');
     sessionStorage.removeItem('night-vibe-preorder');
     window.history.replaceState(window.history.state, '', '/');

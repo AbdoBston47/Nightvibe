@@ -64,11 +64,12 @@
   background:
     linear-gradient(90deg, #0b0907ed, #0b090760),
     linear-gradient(to bottom, transparent 10%, #0b0907 90%),
-    url('/night-vibe-dining.png') center top / cover no-repeat,
+    url('/hero-background.png') center top / cover no-repeat,
     #0b0907;
   background-size: 100% min(850px, 100%), 100% min(850px, 100%), 100% auto, auto;
   background-repeat: no-repeat;
 }
+.backdrop > section { padding-top: clamp(8rem, 12vw, 11rem); }
 @media (max-width: 700px) {
   .backdrop { background-size: 100% 650px, 100% 650px, auto 650px, auto; }
 }
