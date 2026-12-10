@@ -1,9 +1,10 @@
 'use client';
 
 import Booking from './booking';
+import styles from './booking.module.css';
 
 export default function BookingPage() {
-  return <main>
+  return <main className={styles.backdrop}>
     <header className="menu-page-header menu-page-header-solid">
       <a href="/" aria-label="Night Vibe startsida"><img src="/night-vibe-logo.png" alt="Night Vibe" /></a>
       <a href="/" className="menu-back-link" aria-label="Till startsidan">Till startsidan</a>
