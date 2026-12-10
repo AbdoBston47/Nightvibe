@@ -422,7 +422,7 @@ export default function Home() {
               <img src="/night-vibe-logo.png" alt="Night Vibe" />
             </button>
             <button className="order-type-switch" type="button" onClick={() => { setShopOpen(false); setOrderOpen(true); }}>
-              <small>{bookingSummary ? 'Förbeställning · Testläge' : orderType}</small><span>{bookingSummary || (orderType === 'Takeaway' ? '08–888 399' : 'Bogårdsvägen 29')}</span>
+              <small>{bookingSummary ? 'Förbeställning · Utkast' : orderType}</small><span>{bookingSummary || (orderType === 'Takeaway' ? '08–888 399' : 'Bogårdsvägen 29')}</span>
             </button>
             <div className="shop-actions">
               <div className="language-switch shop-language" aria-label={t.language}>

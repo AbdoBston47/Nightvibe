@@ -32,6 +32,7 @@ export default function BookingPage({ onPreorder }: { onPreorder: (summary: stri
   const choiceDialog = useRef<HTMLDialogElement>(null);
   const drag = useRef<{ pointer: number; dx: number; dy: number } | null>(null);
   const [layout, setLayout] = useState(sample);
+  const [layoutLoaded, setLayoutLoaded] = useState(false);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [edit, setEdit] = useState(false);
   const [selected, setSelected] = useState('');
@@ -43,9 +44,19 @@ export default function BookingPage({ onPreorder }: { onPreorder: (summary: stri
   useEffect(() => {
     try {
       setLayout(JSON.parse(localStorage.getItem(layoutKey) ?? 'null') ?? sample);
+      setLayoutLoaded(true);
       setBookings(JSON.parse(localStorage.getItem(bookingKey) ?? '[]'));
-    } catch { setMessage('Kunde inte läsa sparade testuppgifter.'); }
+    } catch { setMessage('Kunde inte läsa sparade uppgifter.'); }
   }, []);
+
+  useEffect(() => {
+    if (!layoutLoaded) return;
+    try {
+      localStorage.setItem(layoutKey, JSON.stringify(layout));
+    } catch {
+      setMessage('Ritningen kunde inte sparas i den här webbläsaren.');
+    }
+  }, [layout, layoutLoaded]);
 
   const available = (place: Place) => place.seats >= guests && !bookings.some(
     (booking) => booking.table === place.id && booking.date === date &&
@@ -64,10 +75,12 @@ export default function BookingPage({ onPreorder }: { onPreorder: (summary: stri
     <section id="boka" aria-labelledby="booking-title" className={styles.page}>
       <span className="overline">Night Vibe</span>
       <h2 id="booking-title">Boka <em>bord.</em></h2>
-      <p>Testläge. Ritning och provbokningar sparas bara i den här webbläsaren.</p>
+      <p>{edit ? 'Ändringar sparas automatiskt i den här webbläsaren.' : 'För en bekräftad bordsbokning, ring restaurangen på '}
+        {!edit && <a href="tel:+468888399">08–888 399</a>}
+      </p>
       <button type="button" onClick={() => { setEdit(!edit); setSelected(''); setMessage(''); }}>
         <PencilRuler size={16} aria-hidden="true" />
-        {edit ? 'Till provbokningen' : 'Redigera testritning'}
+        {edit ? 'Till bokningen' : 'Redigera ritning'}
       </button>
       {!edit && <div className={styles.controls}>
         <label><span><CalendarDays size={17} aria-hidden="true" /> Datum</span><input type="date" min={today} value={date} onChange={(e) => setDate(e.target.value)} /></label>
@@ -173,14 +186,10 @@ export default function BookingPage({ onPreorder }: { onPreorder: (summary: stri
           )}
           <button type="button" onClick={() => { setLayout(layout.filter((p) => p.id !== selected)); setSelected(''); }}>Ta bort markerat</button>
         </>}
-        <button type="button" onClick={() => {
-          localStorage.setItem(layoutKey, JSON.stringify(layout));
-          setMessage('Testritningen sparades.');
-        }}>Spara testritning</button>
       </div> : <dialog ref={choiceDialog} className={styles.choice} aria-labelledby="booking-choice-title"
         onClose={() => setSelected('')}>
       <button type="button" className="order-close" onClick={() => choiceDialog.current?.close()}>Stäng ×</button>
-      <span className="overline">Night Vibe · Testläge</span>
+      <span className="overline">Night Vibe</span>
       <h2 id="booking-choice-title">Hur vill du <em>boka?</em></h2>
       <p>{table?.label} · {time} · {guests} gäster</p>
       <form className={styles.choiceForm} onSubmit={(e) => {
@@ -190,13 +199,13 @@ export default function BookingPage({ onPreorder }: { onPreorder: (summary: stri
         localStorage.setItem(bookingKey, JSON.stringify(next));
         setBookings(next);
         choiceDialog.current?.close();
-        setMessage(`Provbokning sparad för ${table.label} den ${date} kl. ${time}.`);
+        setMessage(`Bordsval sparat i den här webbläsaren: ${table.label} den ${date} kl. ${time}. Ring restaurangen för att bekräfta.`);
       }}>
         <label>Datum <input type="date" required min={today} value={date} onChange={(e) => setDate(e.target.value)} /></label>
         {date && !ready && <p role="status">Bordet är inte ledigt för den valda tiden. Stäng och välj ett annat bord eller en annan tid.</p>}
         <div className="order-options">
           <button type="submit" disabled={!ready}>
-            <strong>Reservera bord</strong><span>Spara en provbokning utan mat.</span>
+            <strong>Spara bordsval</strong><span>Ring restaurangen för att bekräfta bokningen.</span>
           </button>
           <button type="button" disabled={!ready} onClick={() => {
             if (!table || !ready) return;
