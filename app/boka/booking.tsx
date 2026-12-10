@@ -73,8 +73,9 @@ export default function BookingPage({ onPreorder }: { onPreorder: (summary: stri
           const radians = (place.angle ?? 0) * Math.PI / 180;
           const cos = Math.abs(Math.cos(radians)) / 2;
           const sin = Math.abs(Math.sin(radians)) / 2;
-          const position: CSSProperties & { '--door-length'?: string } = {
-            '--door-length': isDoor ? `${place.doorLength ?? 116}px` : undefined,
+          const position: CSSProperties & { '--door-length'?: string; '--door-limit'?: string } = {
+            '--door-length': isDoor ? (place.doorLength === 0 ? '2000px' : `${place.doorLength ?? 116}px`) : undefined,
+            '--door-limit': isDoor ? `min(calc((100cqw - ${sin * 40}px) / ${Math.max(cos * 2, .00001)}), calc((100cqh - ${cos * 40}px) / ${Math.max(sin * 2, .00001)}))` : undefined,
             left: `clamp(calc(${cos} * var(--object-width) + ${sin} * var(--object-height) + ${edge}px), ${place.x}%, calc(100% - ${cos} * var(--object-width) - ${sin} * var(--object-height) - ${edge}px))`,
             top: `clamp(calc(${sin} * var(--object-width) + ${cos} * var(--object-height) + ${edge}px), ${place.y}%, calc(100% - ${sin} * var(--object-width) - ${cos} * var(--object-height) - ${edge}px))`,
             rotate: `${place.angle ?? 0}deg`,
@@ -102,8 +103,8 @@ export default function BookingPage({ onPreorder }: { onPreorder: (summary: stri
               const rect = floor.current?.getBoundingClientRect();
               const point = drag.current;
               if (!rect || point?.pointer !== event.pointerId) return;
-              const x = Math.max(0, Math.min(100, (event.clientX - rect.left - point.dx) / rect.width * 100));
-              const y = Math.max(0, Math.min(100, (event.clientY - rect.top - point.dy) / rect.height * 100));
+              const x = event.clientX <= rect.left + 12 ? 0 : event.clientX >= rect.right - 12 ? 100 : Math.max(0, Math.min(100, (event.clientX - rect.left - point.dx) / rect.width * 100));
+              const y = event.clientY <= rect.top + 12 ? 0 : event.clientY >= rect.bottom - 12 ? 100 : Math.max(0, Math.min(100, (event.clientY - rect.top - point.dy) / rect.height * 100));
               setLayout((current) => current.map((p) => p.id === place.id ? { ...p, x, y } : p));
             }}
             onLostPointerCapture={(event) => { if (drag.current?.pointer === event.pointerId) drag.current = null; }}>
@@ -120,9 +121,10 @@ export default function BookingPage({ onPreorder }: { onPreorder: (summary: stri
         {table && <>
           <label>Namn<input value={table.label} maxLength={24} onChange={(e) => changePlace({ label: e.target.value })} /></label>
           {(table.kind ?? table.label) === 'Skjutdörr' ? (
-            <label>Dörrens längd · {table.doorLength ?? 116}
-              <input type="range" min={72} max={220} value={table.doorLength ?? 116}
+            <label>Dörrens längd · {table.doorLength === 0 ? 'Hela väggen' : table.doorLength ?? 116}
+              <input type="range" min={72} max={1000} value={table.doorLength === 0 ? 1000 : table.doorLength ?? 116}
                 onChange={(e) => changePlace({ doorLength: e.target.valueAsNumber })} />
+              <button type="button" onClick={() => changePlace({ doorLength: 0 })}>Hela väggen</button>
             </label>
           ) : <label>Platser<input type="number" min={0} max={30} value={table.seats} onChange={(e) => changePlace({ seats: Math.min(30, Math.max(0, e.target.valueAsNumber || 0)) })} /></label>}
           <button type="button" onClick={() => changePlace({ angle: ((table.angle ?? 0) + 345) % 360 })}>Vrid vänster</button>
